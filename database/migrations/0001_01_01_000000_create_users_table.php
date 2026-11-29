@@ -15,8 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone_wa')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('role')->default('customer'); // customer, admin, technician, courier
+            $table->smallInteger('service_stamp_count')->default(0); // 0 sampai 10
+            $table->smallInteger('free_service_voucher')->default(0); // Kupon Deep Clean gratis
+            $table->string('member_tier')->default('Basic Tier'); // Basic Tier, Pro Gamer, Workstation
             $table->rememberToken();
             $table->timestamps();
         });
@@ -42,8 +47,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };

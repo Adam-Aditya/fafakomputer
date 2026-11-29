@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>{{ $title ?? 'fafakomputer. — Perawatan, Diagnostik & Sparepart Laptop' }}</title>
+    <meta name="description" content="Layanan servis laptop spesialis thermal cleaning, repasting presisi PTM7950, kurir antar-jemput safe-box, dan sparepart original bergaransi resmi.">
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Scripts & Styles via Vite -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- FLOATING PILL NAVBAR -->
+    <header id="main-header" class="sticky top-0 z-50 py-3.5 px-4 sm:px-6 lg:px-8 transition-all duration-300 border-b border-transparent">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="{{ route('home') }}" class="group flex items-center text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 transition-opacity hover:opacity-90">
+                <span>fafakomputer</span><span class="text-blue-600 transition-transform group-hover:scale-125 inline-block">.</span>
+            </a>
+
+            <!-- Center Pill Navigation Container -->
+            <nav class="hidden md:flex items-center gap-7 bg-white border border-slate-200/80 px-7 py-2.5 rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+                <a href="{{ route('home') }}#katalog" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                    Katalog Layanan
+                </a>
+                <a href="{{ route('home') }}#diagnostik" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                    Diagnostik
+                </a>
+                <a href="{{ route('home') }}#loyalty" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                    Loyalty 10x
+                </a>
+                <a href="{{ route('tracking.index') }}" class="text-xs sm:text-sm font-medium {{ request()->routeIs('tracking.index') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }} transition-colors">
+                    Tracking
+                </a>
+            </nav>
+
+            <!-- Right CTA / User Avatar -->
+            <div class="flex items-center gap-3">
+                @auth
+                    @php
+                        $user = auth()->user();
+                        $words = preg_split('/\s+/', trim($user->name));
+                        $initials = count($words) >= 2
+                            ? strtoupper(mb_substr($words[0], 0, 1) . mb_substr(end($words), 0, 1))
+                            : strtoupper(mb_substr($user->name, 0, 2));
+                    @endphp
+                    <div class="relative" id="user-menu-wrapper">
+                        <button type="button" onclick="toggleUserMenu()"
+                                title="{{ $user->name }}"
+                                class="w-10 h-10 rounded-full bg-[#0A1120] hover:bg-[#1D4ED8] text-white text-xs font-extrabold tracking-wider flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer ring-2 ring-white border border-slate-200">
+                            {{ $initials }}
+                        </button>
+
+                        <div id="user-menu-dropdown" class="hidden absolute right-0 mt-2.5 w-60 rounded-2xl bg-white border border-slate-200/90 shadow-xl py-2 z-50">
+                            <div class="px-4 py-2.5 border-b border-slate-100">
+                                <p class="text-xs font-bold text-[#0A1120] truncate">{{ $user->name }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $user->email }}</p>
+                                @if ($user->role === 'customer')
+                                    <div class="mt-2 flex items-center justify-between text-[11px] font-semibold bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                                        <span class="text-slate-600">Loyalty Stamp</span>
+                                        <span class="text-[#1D4ED8]">{{ $user->service_stamp_count }}/10</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            @if (in_array($user->role, ['admin', 'technician'], true))
+                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]">
+                                    Buka Admin Panel →
+                                </a>
+                            @endif
+
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="bg-[#0A1120] hover:bg-black text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm hover:shadow-md active:scale-95 inline-flex items-center gap-1.5">
+                        <span>Login</span>
+                        <span class="text-xs">↗</span>
+                    </a>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12">
+        {{ $slot ?? '' }}
+        @yield('content')
+    </main>
+
+    <!-- MINIMAL FOOTER -->
+    <footer class="border-t border-slate-200/80 mt-16 py-8 text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+                © 2025 fafakomputer. Seluruh Hak Cipta Dilindungi. Presisi & Transparansi Servis.
+            </div>
+            <div class="flex flex-wrap items-center gap-6">
+                <a href="#garansi" class="hover:text-slate-800 transition-colors">Syarat & Ketentuan Garansi</a>
+                <a href="{{ route('tracking.index') }}" class="hover:text-slate-800 transition-colors">Cek Status Tiket Servis</a>
+                <a href="#lokasi" class="hover:text-slate-800 transition-colors">Lokasi Workshop</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Navbar Scroll Background Script -->
+    <script>
+        (function() {
+            const navbar = document.getElementById('main-header');
+            if (!navbar) return;
+
+            function updateNavbar() {
+                if (window.scrollY > 10) {
+                    navbar.classList.add('bg-white', 'shadow-sm', 'border-slate-200/80');
+                    navbar.classList.remove('border-transparent');
+                } else {
+                    navbar.classList.remove('bg-white', 'shadow-sm', 'border-slate-200/80');
+                    navbar.classList.add('border-transparent');
+                }
+            }
+
+            window.addEventListener('scroll', updateNavbar, { passive: true });
+            updateNavbar();
+        })();
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-menu-dropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('hidden');
+            }
+        }
+
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('user-menu-wrapper');
+            const dropdown = document.getElementById('user-menu-dropdown');
+            if (wrapper && dropdown && !wrapper.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    </script>
+
+</body>
+</html>
+

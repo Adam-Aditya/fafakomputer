@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class CatalogItem extends Model
+{
+    use HasFactory;
+
+    protected $table = 'catalog_items';
+
+    protected $fillable = [
+        'category',
+        'name',
+        'slug',
+        'image_path',
+        'badge_label',
+        'highlight_metric',
+        'description',
+        'price_min',
+        'price_max',
+        'warranty_days',
+        'stock',
+        'stamp_reward',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'price_min' => 'decimal:2',
+            'price_max' => 'decimal:2',
+            'warranty_days' => 'integer',
+            'stock' => 'integer',
+            'stamp_reward' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Relasi ke transaksi booking yang menyertakan item/layanan ini.
+     */
+    public function bookingItems(): HasMany
+    {
+        return $this->hasMany(BookingItem::class);
+    }
+}
+
