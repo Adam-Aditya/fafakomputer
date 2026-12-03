@@ -38,6 +38,10 @@ class CatalogController extends Controller
             'description' => ['required', 'string'],
             'price_min' => ['required', 'numeric', 'min:0'],
             'price_max' => ['nullable', 'numeric', 'gte:price_min'],
+            'subcategories' => ['nullable', 'array'],
+            'subcategories.*.name' => ['nullable', 'string', 'max:150'],
+            'subcategories.*.price' => ['nullable', 'numeric', 'min:0'],
+            'subcategories.*.is_custom_price' => ['nullable', 'boolean'],
             'warranty_days' => ['required', 'integer', 'min:0'],
             'stock' => ['nullable', 'integer', 'min:0'],
             'stamp_reward' => ['nullable', 'integer', 'min:0', 'max:10'],
@@ -67,6 +71,7 @@ class CatalogController extends Controller
             'description' => $validated['description'],
             'price_min' => $validated['price_min'],
             'price_max' => $validated['price_max'] ?? null,
+            'subcategories' => $this->normalizeSubcategories($request->input('subcategories', [])),
             'warranty_days' => $validated['warranty_days'],
             'stock' => $validated['category'] === 'sparepart' ? ($validated['stock'] ?? 0) : null,
             'stamp_reward' => $validated['stamp_reward'] ?? 1,
@@ -89,6 +94,10 @@ class CatalogController extends Controller
             'description' => ['required', 'string'],
             'price_min' => ['required', 'numeric', 'min:0'],
             'price_max' => ['nullable', 'numeric', 'gte:price_min'],
+            'subcategories' => ['nullable', 'array'],
+            'subcategories.*.name' => ['nullable', 'string', 'max:150'],
+            'subcategories.*.price' => ['nullable', 'numeric', 'min:0'],
+            'subcategories.*.is_custom_price' => ['nullable', 'boolean'],
             'warranty_days' => ['required', 'integer', 'min:0'],
             'stock' => ['nullable', 'integer', 'min:0'],
             'stamp_reward' => ['nullable', 'integer', 'min:0', 'max:10'],
@@ -112,6 +121,7 @@ class CatalogController extends Controller
             'description' => $validated['description'],
             'price_min' => $validated['price_min'],
             'price_max' => $validated['price_max'] ?? null,
+            'subcategories' => $this->normalizeSubcategories($request->input('subcategories', [])),
             'warranty_days' => $validated['warranty_days'],
             'stock' => $validated['category'] === 'sparepart' ? ($validated['stock'] ?? 0) : null,
             'stamp_reward' => $validated['stamp_reward'] ?? 1,
@@ -138,5 +148,31 @@ class CatalogController extends Controller
 
         return redirect()->route($redirectRoute)
             ->with('success', $category === 'sparepart' ? 'Barang katalog berhasil dihapus.' : 'Layanan treatment berhasil dihapus.');
+    }
+
+    /**
+     * Bersihkan dan normalkan daftar subkategori beserta harganya.
+     */
+    private function normalizeSubcategories(array $rawSubcategories): ?array
+    {
+        $normalized = [];
+        foreach ($rawSubcategories as $row) {
+            $name = trim((string) ($row['name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+            $isCustom = !empty($row['is_custom_price']);
+            $price = (!$isCustom && isset($row['price']) && $row['price'] !== '')
+                ? (float) $row['price']
+                : null;
+
+            $normalized[] = [
+                'name' => $name,
+                'price' => $price,
+                'is_custom_price' => $isCustom,
+            ];
+        }
+
+        return count($normalized) > 0 ? $normalized : null;
     }
 }

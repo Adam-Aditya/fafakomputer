@@ -22,6 +22,7 @@ class CatalogItem extends Model
         'description',
         'price_min',
         'price_max',
+        'subcategories',
         'warranty_days',
         'stock',
         'stamp_reward',
@@ -33,6 +34,7 @@ class CatalogItem extends Model
         return [
             'price_min' => 'decimal:2',
             'price_max' => 'decimal:2',
+            'subcategories' => 'array',
             'warranty_days' => 'integer',
             'stock' => 'integer',
             'stamp_reward' => 'integer',

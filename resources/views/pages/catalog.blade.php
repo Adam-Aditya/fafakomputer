@@ -2,6 +2,15 @@
 
 @section('content')
 
+    <!-- Top Back Button -->
+    <div class="mb-6 flex items-center justify-start">
+        <a href="{{ route('home') }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50 text-[#0A1120] text-xs font-bold shadow-xs transition-all">
+            <span>←</span>
+            <span>Kembali</span>
+        </a>
+    </div>
+
     <!-- ========================================== -->
     <!-- SPLIT FILTER SIDEBAR & PRODUCT GRID        -->
     <!-- ========================================== -->
@@ -76,7 +85,7 @@
                 <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
                     Kirimkan foto stiker laptop atau part lama, kami carikan model presisi tanpa salah beli.
                 </p>
-                <a href="https://wa.me/6281234567890?text=Halo%20fafakomputer%2C%20saya%20ingin%20tanya%20kecocokan%20part%20laptop%20saya." target="_blank" rel="noopener noreferrer"
+                <a href="https://wa.me/62895365035256?text=Halo%20fafakomputer%2C%20saya%20ingin%20tanya%20kecocokan%20part%20laptop%20saya." target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:underline mt-2.5">
                     <span>Tanya Tim Teknisi</span>
                     <span>↗</span>
@@ -206,7 +215,7 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-3 shrink-0">
-                <a href="https://wa.me/6281234567890?text=Halo%20fafakomputer%2C%20saya%20ingin%20verifikasi%20part%20number%20laptop%20saya." target="_blank" rel="noopener noreferrer"
+                <a href="https://wa.me/62895365035256?text=Halo%20fafakomputer%2C%20saya%20ingin%20verifikasi%20part%20number%20laptop%20saya." target="_blank" rel="noopener noreferrer"
                    class="px-5 py-2.5 rounded-xl bg-[#065F46] hover:bg-[#047857] text-white text-xs font-bold transition-all whitespace-nowrap">
                     Konsultasi Part via WhatsApp
                 </a>

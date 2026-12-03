@@ -31,7 +31,7 @@
             <!-- Login Form -->
             <div class="p-8">
                 <h1 class="text-lg font-bold text-[#0A1120]">Masuk ke Akun Anda</h1>
-                <p class="text-xs text-[#64748B] mt-1 mb-6">Masuk sebagai Member Loyalty 10x atau Administrator.</p>
+                <p class="text-xs text-[#64748B] mt-1 mb-6">Masuk sebagai Member Loyalty 5x atau Administrator.</p>
 
                 @if ($errors->any())
                     <div class="mb-5 rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700 font-medium">
@@ -74,7 +74,7 @@
 
                 <!-- Buat Akun (Register) -->
                 <div class="mt-6 pt-6 border-t border-slate-100 text-center">
-                    <p class="text-xs text-[#64748B] mb-3">Belum punya akun Member Loyalty 10x?</p>
+                    <p class="text-xs text-[#64748B] mb-3">Belum punya akun Member Loyalty 5x?</p>
                     <a href="{{ route('register') }}"
                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0A1120] font-semibold py-2.5 px-4 text-xs sm:text-sm transition-all">
                         <span>Buat Akun</span>

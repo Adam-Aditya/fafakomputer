@@ -24,7 +24,7 @@
                     <a href="{{ route('home') }}" class="text-2xl font-extrabold tracking-tight text-white inline-flex items-center">
                         <span>fafakomputer</span><span class="text-[#3B82F6]">.</span>
                     </a>
-                    <p class="text-xs text-slate-400 mt-1 font-medium">Daftar Member Loyalty 10x = 1 FREE</p>
+                    <p class="text-xs text-slate-400 mt-1 font-medium">Daftar Member Loyalty 5x = 1 FREE</p>
                 </div>
             </div>
 

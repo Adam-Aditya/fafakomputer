@@ -38,7 +38,7 @@
                 <select name="delivery_method"
                         class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
                     <option value="all" @selected(request('delivery_method', 'all') === 'all')>Semua</option>
-                    <option value="pickup_courier" @selected(request('delivery_method') === 'pickup_courier')>Kurir Safe-Box</option>
+                    <option value="pickup_courier" @selected(request('delivery_method') === 'pickup_courier')>Kurir fafakomputer</option>
                     <option value="drop_off_delivery" @selected(request('delivery_method') === 'drop_off_delivery')>Kirim Mandiri</option>
                 </select>
             </div>
@@ -98,7 +98,7 @@
                             </td>
                             <td class="py-3.5 px-4 max-w-[220px] truncate text-slate-700">{{ $itemNames ?: $booking->laptop_brand_series }}</td>
                             <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
-                                {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir Safe-Box' : 'Kirim Mandiri' }}
+                                {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri' }}
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap font-bold text-[#0A1120]">
                                 Rp {{ number_format($booking->total_price, 0, ',', '.') }}

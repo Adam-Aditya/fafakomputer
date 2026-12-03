@@ -11,7 +11,7 @@ class LoyaltyService
 {
     /**
      * Tambahkan stamp loyalti untuk Member ketika booking berstatus completed.
-     * Otomatis mengonversi setiap kelipatan 10 stamp menjadi 1 Voucher Gratis Deep Clean.
+     * Otomatis mengonversi setiap kelipatan 5 stamp menjadi 1 Voucher Gratis Deep Clean.
      */
     public function awardStampForCompletedBooking(Booking $booking): void
     {
@@ -46,10 +46,10 @@ class LoyaltyService
                 'description' => "Selesai servis tiket {$booking->ticket_code} (+{$stampsEarned} stamp)",
             ]);
 
-            // Konversi otomatis jika mencapai 10/10
-            if ($user->service_stamp_count >= 10) {
-                $vouchersEarned = intdiv($user->service_stamp_count, 10);
-                $stampsRedeemed = $vouchersEarned * 10;
+            // Konversi otomatis jika mencapai 5/5
+            if ($user->service_stamp_count >= 5) {
+                $vouchersEarned = intdiv($user->service_stamp_count, 5);
+                $stampsRedeemed = $vouchersEarned * 5;
                 $user->service_stamp_count -= $stampsRedeemed;
                 $user->free_service_voucher += $vouchersEarned;
 
@@ -65,7 +65,7 @@ class LoyaltyService
                     'booking_id' => $booking->id,
                     'type' => 'redeem',
                     'stamps_delta' => -$stampsRedeemed,
-                    'description' => "Konversi otomatis 10/10 stamp menjadi {$vouchersEarned} Voucher Gratis Deep Clean",
+                    'description' => "Konversi otomatis 5/5 stamp menjadi {$vouchersEarned} Voucher Gratis Deep Clean",
                 ]);
             }
 

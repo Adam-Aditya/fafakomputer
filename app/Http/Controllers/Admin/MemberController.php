@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class MemberController extends Controller
@@ -47,6 +49,20 @@ class MemberController extends Controller
             ],
             'logs' => $logs,
         ]);
+    }
+
+    public function resetPassword(User $user): RedirectResponse
+    {
+        if ($user->role !== 'customer') {
+            abort(403, 'Hanya password akun member yang dapat direset.');
+        }
+
+        $user->update([
+            'password' => Hash::make('123456'),
+        ]);
+
+        return redirect()->route('admin.members.index')
+            ->with('success', "Password member {$user->name} berhasil direset menjadi default: 123456");
     }
 
     public function destroy(User $user): RedirectResponse

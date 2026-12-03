@@ -44,9 +44,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
         Route::put('/bookings/{booking}', [BookingController::class, 'update'])->name('bookings.update');
 
-        // Member & Loyalty 10x
+        // Member & Loyalty 5x
         Route::get('/members', [MemberController::class, 'index'])->name('members.index');
         Route::get('/members/{user}/logs', [MemberController::class, 'logs'])->name('members.logs');
+        Route::put('/members/{user}/reset-password', [MemberController::class, 'resetPassword'])->name('members.reset-password');
         Route::delete('/members/{user}', [MemberController::class, 'destroy'])->name('members.destroy');
 
         // Laporan Dinamis & Export PDF

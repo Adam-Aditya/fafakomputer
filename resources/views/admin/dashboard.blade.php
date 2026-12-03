@@ -89,7 +89,7 @@
                 </svg>
             </div>
             <p class="text-3xl font-extrabold tracking-tight text-[#0A1120]">{{ number_format($totalMembers, 0, ',', '.') }}</p>
-            <p class="text-xs font-medium text-[#64748B] mt-1.5">Member Loyalty (10x = 1 FREE)</p>
+            <p class="text-xs font-medium text-[#64748B] mt-1.5">Member Loyalty (5x = 1 FREE)</p>
         </div>
 
         <!-- Card 4: Antrean Aktif -->

@@ -57,6 +57,15 @@
                                 @if ($item->category === 'sparepart' && !is_null($item->stock))
                                     <div class="text-[11px] text-[#64748B] mt-0.5">Stok: {{ $item->stock }} unit</div>
                                 @endif
+                                @if (!empty($item->subcategories))
+                                    <div class="mt-1.5 flex flex-wrap gap-1">
+                                        @foreach ($item->subcategories as $sub)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-[#1D4ED8] text-[10px] font-semibold">
+                                                {{ $sub['name'] }}: {{ !empty($sub['is_custom_price']) || is_null($sub['price']) ? 'Tergantung harga' : 'Rp ' . number_format($sub['price'], 0, ',', '.') }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $item->category === 'service' ? 'bg-blue-50 text-[#1D4ED8]' : 'bg-slate-100 text-slate-700' }}">
@@ -187,7 +196,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Garansi (Hari) <span class="text-rose-500">*</span></label>
-                        <input type="number" id="cat_warranty" name="warranty_days" min="0" value="30" required
+                        <input type="number" id="cat_warranty" name="warranty_days" min="0" value="7" required
                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                     </div>
                 </div>
@@ -203,6 +212,21 @@
                         <input type="file" name="image" accept="image/*"
                                class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                     </div>
+                </div>
+
+                <!-- Subkategori & Harga per Varian -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-[#0A1120]">Subkategori &amp; Harga Varian (Opsional)</h4>
+                            <p class="text-[11px] text-[#64748B]">Atur harga berbeda per subkategori (misal: Pasta dari kami Rp 75.000, Pasta dari pelanggan Rp 50.000, Custom tergantung harga).</p>
+                        </div>
+                        <button type="button" onclick="addSubcategoryRow()"
+                                class="px-3 py-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[11px] font-semibold shrink-0 cursor-pointer">
+                            + Subkategori
+                        </button>
+                    </div>
+                    <div id="subcategoriesContainer" class="space-y-2.5"></div>
                 </div>
 
                 <div class="flex items-center gap-2 pt-1">
@@ -235,11 +259,44 @@
         wrapper.classList.toggle('hidden', category !== 'sparepart');
     }
 
+    function addSubcategoryRow(data = { name: '', price: '', is_custom_price: false }) {
+        const container = document.getElementById('subcategoriesContainer');
+        const index = container.children.length;
+        const isCustom = Boolean(data.is_custom_price);
+        const priceVal = !isCustom && data.price !== null && data.price !== undefined && data.price !== '' ? parseInt(data.price) : '';
+
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200';
+        row.innerHTML = `
+            <div class="sm:col-span-5">
+                <input type="text" name="subcategories[${index}][name]" value="${(data.name || '').replace(/"/g, '&quot;')}"
+                       placeholder="Nama subkategori (misal: Pasta dari kami)"
+                       class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8]">
+            </div>
+            <div class="sm:col-span-3">
+                <input type="number" min="0" name="subcategories[${index}][price]" value="${priceVal}"
+                       placeholder="Harga (Rp)" ${isCustom ? 'disabled' : ''}
+                       class="sub-price-input w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8] disabled:bg-slate-100 disabled:text-slate-400">
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-1.5">
+                <input type="checkbox" name="subcategories[${index}][is_custom_price]" value="1" ${isCustom ? 'checked' : ''}
+                       onchange="const p = this.closest('.grid').querySelector('.sub-price-input'); p.disabled = this.checked; if (this.checked) p.value = '';"
+                       class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                <span class="text-[11px] text-slate-700 font-medium">Tergantung harga</span>
+            </div>
+            <div class="sm:col-span-1 text-right">
+                <button type="button" onclick="this.closest('.grid').remove()" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 cursor-pointer">&times;</button>
+            </div>
+        `;
+        container.appendChild(row);
+    }
+
     function openCatalogModal() {
         document.getElementById('catalogModalTitle').textContent = '{{ $isSparepartSection ? "Tambah Barang Katalog" : "Tambah Layanan Treatment" }}';
         catalogForm.action = "{{ route('admin.catalog.store') }}";
         catalogMethod.disabled = true;
         catalogForm.reset();
+        document.getElementById('subcategoriesContainer').innerHTML = '';
         document.getElementById('cat_category').value = '{{ $sectionCategory ?? "service" }}';
         document.getElementById('cat_active').checked = true;
         toggleStockField();
@@ -260,9 +317,15 @@
         document.getElementById('cat_description').value = item.description || '';
         document.getElementById('cat_price_min').value = parseInt(item.price_min || 0);
         document.getElementById('cat_price_max').value = item.price_max ? parseInt(item.price_max) : '';
-        document.getElementById('cat_warranty').value = item.warranty_days ?? 30;
+        document.getElementById('cat_warranty').value = item.warranty_days ?? 7;
         document.getElementById('cat_stock').value = item.stock ?? 0;
         document.getElementById('cat_active').checked = Boolean(item.is_active);
+
+        const container = document.getElementById('subcategoriesContainer');
+        container.innerHTML = '';
+        if (Array.isArray(item.subcategories)) {
+            item.subcategories.forEach(sub => addSubcategoryRow(sub));
+        }
 
         toggleStockField();
         catalogModal.classList.remove('hidden');

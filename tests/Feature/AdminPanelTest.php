@@ -37,7 +37,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin)->get(route('admin.catalog.index'))->assertOk()->assertSee('Layanan Treatment');
         $this->actingAs($admin)->get(route('admin.katalog.index'))->assertOk()->assertSee('Katalog');
         $this->actingAs($admin)->get(route('admin.bookings.index'))->assertOk()->assertSee('Kelola Booking Servis');
-        $this->actingAs($admin)->get(route('admin.members.index'))->assertOk()->assertSee('Member &amp; Loyalty 10x', false);
+        $this->actingAs($admin)->get(route('admin.members.index'))->assertOk()->assertSee('Member &amp; Loyalty 5x', false);
         $this->actingAs($admin)->get(route('admin.reports.index'))->assertOk()->assertSee('Laporan Dinamis');
     }
 
@@ -81,12 +81,12 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseMissing('catalog_items', ['id' => $item->id]);
     }
 
-    public function test_completing_member_booking_triggers_loyalty_service_and_converts_at_10(): void
+    public function test_completing_member_booking_triggers_loyalty_service_and_converts_at_5(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $member = User::factory()->create([
             'role' => 'customer',
-            'service_stamp_count' => 9,
+            'service_stamp_count' => 4,
             'free_service_voucher' => 0,
             'member_tier' => 'Basic Tier',
         ]);
@@ -293,5 +293,200 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('id="admin-notif-dot"', false)
             ->assertSee('FK-202611-888');
+    }
+
+    public function test_repasta_booking_sets_price_based_on_thermal_paste_option(): void
+    {
+        $repasta = CatalogItem::create([
+            'category' => 'service',
+            'name' => 'Repasta Laptop',
+            'slug' => 'repasta-laptop',
+            'description' => 'Repasting presisi',
+            'price_min' => 50000,
+            'price_max' => 75000,
+            'warranty_days' => 180,
+            'is_active' => true,
+        ]);
+
+        // 1. Pasta dari kami -> Rp 75.000
+        $this->post(route('booking.store'), [
+            'customer_name' => 'User Kami',
+            'customer_wa' => '081111111111',
+            'laptop_brand_series' => 'ASUS TUF',
+            'catalog_item_id' => $repasta->id,
+            'thermal_paste_option' => 'Pasta dari kami (fafakomputer)',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Overheat / Throttling',
+        ])->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'User Kami',
+            'total_price' => 75000,
+        ]);
+
+        // 2. Pasta dari pelanggan -> Rp 50.000
+        $this->post(route('booking.store'), [
+            'customer_name' => 'User Sendiri',
+            'customer_wa' => '082222222222',
+            'laptop_brand_series' => 'Lenovo LOQ',
+            'catalog_item_id' => $repasta->id,
+            'thermal_paste_option' => 'Pasta dari pelanggan (bawa sendiri)',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '13:00 - 16:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Overheat / Throttling',
+        ])->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'User Sendiri',
+            'total_price' => 50000,
+        ]);
+
+        // 3. Custom / Request pasta tertentu -> 0 (tergantung harga)
+        $this->post(route('booking.store'), [
+            'customer_name' => 'User Custom',
+            'customer_wa' => '083333333333',
+            'laptop_brand_series' => 'MSI Katana',
+            'catalog_item_id' => $repasta->id,
+            'thermal_paste_option' => 'Request pasta tertentu',
+            'thermal_paste_note' => 'Kryonaut Extreme',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '16:00 - 19:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Overheat / Throttling',
+        ])->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'User Custom',
+            'total_price' => 0,
+        ]);
+    }
+
+    public function test_battery_booking_sets_price_based_on_battery_option(): void
+    {
+        $battery = CatalogItem::create([
+            'category' => 'service',
+            'name' => 'Jasa Penggantian Baterai (Baterai dari Pihak Member)',
+            'slug' => 'jasa-penggantian-baterai',
+            'description' => 'Jasa pasang baterai laptop',
+            'price_min' => 75000,
+            'warranty_days' => 30,
+            'is_active' => true,
+        ]);
+
+        // 1. Baterai dari pelanggan -> Rp 75.000
+        $this->post(route('booking.store'), [
+            'customer_name' => 'Baterai Sendiri',
+            'customer_wa' => '084444444444',
+            'laptop_brand_series' => 'ThinkPad T14',
+            'catalog_item_id' => $battery->id,
+            'battery_option' => 'Baterai dari pelanggan (bawa sendiri)',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Menyala Normal',
+        ])->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'Baterai Sendiri',
+            'total_price' => 75000,
+        ]);
+
+        // 2. Baterai dari kami -> 0 (tergantung harga)
+        $this->post(route('booking.store'), [
+            'customer_name' => 'Baterai Kami',
+            'customer_wa' => '085555555555',
+            'laptop_brand_series' => 'MacBook Air M1',
+            'catalog_item_id' => $battery->id,
+            'battery_option' => 'Baterai dari kami (fafakomputer)',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '13:00 - 16:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Menyala Normal',
+        ])->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'Baterai Kami',
+            'total_price' => 0,
+        ]);
+    }
+
+    public function test_admin_can_configure_subcategory_prices_and_booking_uses_them(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.catalog.store'), [
+            'category' => 'service',
+            'name' => 'Repasta Pro Custom',
+            'description' => 'Layanan repasta dengan varian harga admin.',
+            'price_min' => 50000,
+            'price_max' => 90000,
+            'warranty_days' => 90,
+            'is_active' => 1,
+            'subcategories' => [
+                ['name' => 'Pasta dari kami', 'price' => 90000, 'is_custom_price' => 0],
+                ['name' => 'Pasta dari pelanggan', 'price' => 50000, 'is_custom_price' => 0],
+                ['name' => 'Request custom', 'price' => '', 'is_custom_price' => 1],
+            ],
+        ])->assertRedirect(route('admin.catalog.index'));
+
+        $item = CatalogItem::where('name', 'Repasta Pro Custom')->firstOrFail();
+        $this->assertCount(3, $item->subcategories);
+        $this->assertEquals(90000, $item->subcategories[0]['price']);
+
+        $this->post(route('booking.store'), [
+            'customer_name' => 'Pelanggan Subkategori',
+            'customer_wa' => '086666666666',
+            'laptop_brand_series' => 'Acer Nitro 5',
+            'catalog_item_id' => $item->id,
+            'subcategory_name' => 'Pasta dari kami',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Overheat / Throttling',
+        ])->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'Pelanggan Subkategori',
+            'total_price' => 90000,
+        ]);
+    }
+
+    public function test_admin_can_reset_member_password(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $member = User::factory()->create([
+            'role' => 'customer',
+            'username' => 'lupapass',
+            'email' => 'lupa@example.com',
+            'password' => 'oldpassword123',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.members.reset-password', $member))
+            ->assertRedirect(route('admin.members.index'));
+
+        $this->post(route('logout'));
+
+        $this->post(route('login.submit'), [
+            'login' => 'lupapass',
+            'password' => '123456',
+        ])->assertRedirect(route('home'));
+
+        $this->assertAuthenticatedAs($member);
     }
 }

@@ -29,13 +29,13 @@
                     @forelse ($bookings as $index => $booking)
                         @php
                             $statusMap = [
-                                'pending' => ['Pending', 'bg-slate-100 text-slate-700'],
-                                'picked_up' => ['Picked Up', 'bg-blue-50 text-[#1D4ED8]'],
-                                'diagnosing' => ['Diagnosing', 'bg-indigo-50 text-indigo-700'],
-                                'in_progress' => ['In Progress', 'bg-amber-50 text-amber-700'],
-                                'testing_qc' => ['Testing QC', 'bg-purple-50 text-purple-700'],
-                                'completed' => ['Completed', 'bg-emerald-50 text-[#10B981]'],
-                                'cancelled' => ['Cancelled', 'bg-rose-50 text-rose-600'],
+                                'pending' => ['1. Menunggu Unit', 'bg-slate-100 text-slate-700'],
+                                'picked_up' => ['2. Dijemput Kurir', 'bg-blue-50 text-[#1D4ED8]'],
+                                'diagnosing' => ['3. Diagnostik', 'bg-indigo-50 text-indigo-700'],
+                                'in_progress' => ['4. Pengerjaan', 'bg-amber-50 text-amber-700'],
+                                'testing_qc' => ['5. Testing & QC', 'bg-purple-50 text-purple-700'],
+                                'completed' => ['6. Selesai', 'bg-emerald-50 text-[#10B981]'],
+                                'cancelled' => ['Dibatalkan', 'bg-rose-50 text-rose-600'],
                             ];
                             [$statusLabel, $statusClass] = $statusMap[$booking->status] ?? [$booking->status, 'bg-slate-100 text-slate-700'];
                             $itemNames = $booking->bookingItems->pluck('item_name_snapshot')->implode(', ');
@@ -58,7 +58,7 @@
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $booking->delivery_method === 'pickup_courier' ? 'bg-blue-50 text-[#1D4ED8]' : 'bg-slate-100 text-slate-700' }}">
-                                    {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir Safe-Box' : 'Kirim Mandiri' }}
+                                    {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri' }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-slate-700">
@@ -128,21 +128,21 @@
                     </div>
                     <p id="bk_complaint" class="text-slate-600 italic"></p>
                     <div id="bk_member_notice" class="hidden pt-1 text-[#10B981] font-semibold">
-                        ★ Booking Member: Mengubah status ke "completed" otomatis menambah +1 Loyalty Stamp.
+                        ★ Booking Member: Mengubah status ke "Step 6: Selesai" otomatis menambah +1 Loyalty Stamp.
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Progres Servis</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Progres Servis (Sesuai Tracking)</label>
                     <select id="bk_status" name="status" required
                             class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
-                        <option value="pending">pending — Menunggu Penjemputan / Kedatangan</option>
-                        <option value="picked_up">picked_up — Unit Dijemput Kurir Safe-Box</option>
-                        <option value="diagnosing">diagnosing — Pengecekan &amp; Diagnostik Teknisi</option>
-                        <option value="in_progress">in_progress — Proses Pengerjaan / Repasta</option>
-                        <option value="testing_qc">testing_qc — Pengujian Suhu &amp; Quality Control</option>
-                        <option value="completed">completed — Selesai &amp; Diserahkan</option>
-                        <option value="cancelled">cancelled — Dibatalkan</option>
+                        <option value="pending">Step 1: Menunggu Unit (pending)</option>
+                        <option value="picked_up">Step 2: Dijemput Kurir (picked_up)</option>
+                        <option value="diagnosing">Step 3: Diagnostik (diagnosing)</option>
+                        <option value="in_progress">Step 4: Pengerjaan (in_progress)</option>
+                        <option value="testing_qc">Step 5: Testing &amp; QC (testing_qc)</option>
+                        <option value="completed">Step 6: Selesai (completed)</option>
+                        <option value="cancelled">Dibatalkan (cancelled)</option>
                     </select>
                 </div>
 

@@ -93,7 +93,7 @@
         <strong>Filter Aktif:</strong>
         Periode: {{ $filters['from_date'] ?: 'Awal' }} s/d {{ $filters['to_date'] ?: 'Sekarang' }} |
         Status: {{ $filters['status'] === 'all' ? 'Semua' : $filters['status'] }} |
-        Metode: {{ $filters['delivery_method'] === 'all' ? 'Semua' : ($filters['delivery_method'] === 'pickup_courier' ? 'Kurir Safe-Box' : 'Kirim Mandiri') }}
+        Metode: {{ $filters['delivery_method'] === 'all' ? 'Semua' : ($filters['delivery_method'] === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri') }}
     </div>
 
     <table class="summary-table">
@@ -129,7 +129,7 @@
                     <td><strong>{{ $booking->ticket_code }}</strong></td>
                     <td>{{ $booking->customer_name }} ({{ $booking->isGuest() ? 'Guest' : 'Member' }})</td>
                     <td>{{ $booking->bookingItems->pluck('item_name_snapshot')->implode(', ') ?: $booking->laptop_brand_series }}</td>
-                    <td>{{ $booking->delivery_method === 'pickup_courier' ? 'Kurir Safe-Box' : 'Kirim Mandiri' }}</td>
+                    <td>{{ $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri' }}</td>
                     <td>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
                     <td>{{ $booking->status }}</td>
                     <td>{{ $booking->created_at?->locale('id')->translatedFormat('d M Y') }}</td>

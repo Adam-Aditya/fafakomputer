@@ -50,7 +50,7 @@
                     <span>Mulai Perbaiki Komputer Anda</span>
                     <span class="text-xs">↗</span>
                 </button>
-                <a href="#diagnostik" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-200 hover:scale-[1.02] shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
+                <a href="https://wa.me/62895365035256?text=Halo%20fafakomputer%2C%20saya%20ingin%20konsultasi%20kendala%20laptop%20saya." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-200 hover:scale-[1.02] shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
                     <span>Konsultasi</span>
                 </a>
             </div>
@@ -77,7 +77,7 @@
                         <span>Instagram</span>
                         <span class="text-[10px]">↗</span>
                     </a>
-                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors flex items-center gap-1">
+                    <a href="https://wa.me/62895365035256" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors flex items-center gap-1">
                         <span>WhatsApp</span>
                         <span class="text-[10px]">↗</span>
                     </a>
@@ -111,7 +111,7 @@
                 <p class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 leading-[1.35]">
                     Di fafakomputer, kami bukan sekadar memperbaiki laptop — kami mengembalikan performa optimalnya. Berdiri dengan standar teknisi laboratorium, bebas cemas dengan transparansi penuh & keuntungan loyalitas: 
                     <a href="#loyalty" class="text-blue-600 underline decoration-blue-500 decoration-2 underline-offset-4 hover:text-blue-700 transition-colors">
-                        10x Servis Gratis 1x Perawatan Deep Clean
+                        5x Servis Gratis 1x Perawatan Deep Clean
                     </a>.
                 </p>
             </div>
@@ -123,7 +123,7 @@
     <!-- ========================================== -->
     <!-- 3. 3-COLUMN BENTO GRID                     -->
     <!-- ========================================== -->
-    <section id="loyalty" class="my-16 sm:my-20">
+    <section id="loyalty" class="my-16 sm:my-20 scroll-mt-28">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             <!-- KARTU 1 (KIRI): LOGISTIK ANTAR-JEMPUT (DARK) -->
@@ -186,23 +186,23 @@
                     </p>
                 </div>
 
-                <!-- Bottom Guarantee -->
+                <!-- Bottom Highlight -->
                 <div class="mt-6 pt-4 border-t border-blue-400/20 text-center">
                     <span class="text-xs font-semibold text-blue-200">
-                        Garansi Suhu Stabil 6 Bulan
+                        Performa Termal Optimal &amp; Stabil
                     </span>
                 </div>
             </div>
 
 
-            <!-- KARTU 3 (KANAN): 10x = 1 FREE OFFICIAL CLUB (CLEAN WHITE) -->
+            <!-- KARTU 3 (KANAN): 5x = 1 FREE OFFICIAL CLUB (CLEAN WHITE) -->
             <div class="bg-white text-slate-900 rounded-3xl p-7 sm:p-8 flex flex-col justify-between border border-slate-200 shadow-md">
                 
                 <div>
                     <!-- Header -->
                     <div class="flex items-center justify-between">
                         <h3 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
-                            10× = 1 FREE
+                            5× = 1 FREE
                         </h3>
                         <span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-bold">
                             Official Club
@@ -220,43 +220,43 @@
                     <!-- Dot Progress Bars for 3 Tiers -->
                     <div class="mt-6 space-y-3.5">
                         
-                        <!-- Tier 1: Basic Tier (5/10) -->
+                        <!-- Tier 1: Basic Tier (2/5) -->
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="w-20 text-slate-600 font-medium text-[11px]">Basic Tier</span>
                             <div class="flex items-center gap-1.5">
-                                @for($i = 0; $i < 5; $i++)
+                                @for($i = 0; $i < 2; $i++)
                                     <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
                                 @endfor
-                                @for($i = 0; $i < 5; $i++)
+                                @for($i = 0; $i < 3; $i++)
                                     <span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>
                                 @endfor
                             </div>
-                            <span class="w-8 text-right font-bold text-slate-700 text-[11px]">5/10</span>
+                            <span class="w-8 text-right font-bold text-slate-700 text-[11px]">2/5</span>
                         </div>
 
-                        <!-- Tier 2: Pro Gamer (8/10) -->
+                        <!-- Tier 2: Pro Gamer (4/5) -->
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="w-20 text-slate-600 font-medium text-[11px]">Pro Gamer</span>
                             <div class="flex items-center gap-1.5">
-                                @for($i = 0; $i < 8; $i++)
+                                @for($i = 0; $i < 4; $i++)
                                     <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
                                 @endfor
-                                @for($i = 0; $i < 2; $i++)
+                                @for($i = 0; $i < 1; $i++)
                                     <span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>
                                 @endfor
                             </div>
-                            <span class="w-8 text-right font-bold text-slate-700 text-[11px]">8/10</span>
+                            <span class="w-8 text-right font-bold text-slate-700 text-[11px]">4/5</span>
                         </div>
 
-                        <!-- Tier 3: Workstation (10/10 - GREEN) -->
+                        <!-- Tier 3: Workstation (5/5 - GREEN) -->
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="w-20 text-slate-600 font-medium text-[11px]">Workstation</span>
                             <div class="flex items-center gap-1.5">
-                                @for($i = 0; $i < 10; $i++)
+                                @for($i = 0; $i < 5; $i++)
                                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
                                 @endfor
                             </div>
-                            <span class="w-8 text-right font-extrabold text-emerald-600 text-[11px]">10/10</span>
+                            <span class="w-8 text-right font-extrabold text-emerald-600 text-[11px]">5/5</span>
                         </div>
 
                     </div>
@@ -309,7 +309,7 @@
 
             <div class="p-4">
                 <div class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-                    30 Hari
+                    7 Hari
                 </div>
                 <div class="mt-1.5 text-xs sm:text-sm text-slate-500 font-medium">
                     Garansi Servis & Part Penuh
@@ -318,7 +318,7 @@
 
             <div class="p-4">
                 <div class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-                    10× = Free
+                    5× = Free
                 </div>
                 <div class="mt-1.5 text-xs sm:text-sm text-slate-500 font-medium">
                     Loyalty Stamp Reward
@@ -330,104 +330,30 @@
 
 
     <!-- ========================================== -->
-    <!-- 5. SPLIT SECTION KATALOG LAYANAN & SPAREPART-->
+    <!-- 5. SECTION KATALOG LAYANAN & SPAREPART     -->
     <!-- ========================================== -->
-    <section id="katalog" class="my-16 sm:my-20">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            
-            <!-- Left Column: Headline, Description & CTA -->
-            <div class="lg:col-span-5 flex flex-col items-start">
+    <section id="katalog" class="my-16 sm:my-20 scroll-mt-28">
+        <div class="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 lg:p-14 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+            <div class="max-w-2xl">
                 <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-slate-200/70 text-slate-800 text-xs font-semibold mb-4">
                     Katalog Layanan
                 </span>
 
                 <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-tight">
-                    Solusi Lengkap & Katalog Sparepart Berkualitas.
+                    Solusi Lengkap &amp; Katalog Sparepart Berkualitas.
                 </h2>
 
                 <p class="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                    Mulai dari ganti baterai original, upgrade RAM & SSD NVMe, reballing chipset GPU, pembersihan total sistem pendingin, hingga penanganan laptop kena cairan.
+                    Mulai dari ganti baterai original, upgrade RAM &amp; SSD NVMe, reballing chipset GPU, pembersihan total sistem pendingin, hingga penanganan laptop kena cairan.
                 </p>
+            </div>
 
-                <a href="{{ route('catalog.index') }}" class="mt-8 bg-[#0A1120] hover:bg-black text-white px-6 py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm hover:shadow-md active:scale-95 inline-flex items-center gap-2">
+            <div class="shrink-0">
+                <a href="{{ route('catalog.index') }}" class="bg-[#0A1120] hover:bg-black text-white px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all shadow-sm hover:shadow-md active:scale-95 inline-flex items-center gap-2">
                     <span>Lihat Katalog</span>
                     <span class="text-xs">↗</span>
                 </a>
             </div>
-
-            <!-- Right Column: 2 Product Cards -->
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-                <!-- CARD 1: PENGGANTIAN BATERAI ORIGINAL -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-md flex flex-col justify-between group hover:border-slate-300 transition-all">
-                    <div>
-                        <!-- Top Header Pill & Arrow -->
-                        <div class="flex items-center justify-between mb-5">
-                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200">
-                                Spare Part Asli
-                            </span>
-                            <span class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 group-hover:text-slate-900 group-hover:bg-slate-200 transition-colors text-xs font-bold">
-                                ↗
-                            </span>
-                        </div>
-
-                        <!-- Dark Preview Box -->
-                        <div class="w-full h-36 rounded-2xl bg-[#0F172A] border border-slate-800 flex flex-col items-center justify-center p-4 text-center my-2 shadow-inner">
-                            <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center mb-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                                </svg>
-                            </div>
-                            <p class="text-xs font-black tracking-wider text-white">ORIGINAL CELL 100%</p>
-                            <p class="text-[10px] text-slate-400 mt-0.5">Health Kalibrasi Sesuai Pabrikan</p>
-                        </div>
-
-                        <!-- Title & Description -->
-                        <h4 class="mt-4 text-base font-bold text-slate-950">
-                            Penggantian Baterai Original
-                        </h4>
-                        <p class="mt-1 text-xs text-slate-500 leading-relaxed">
-                            Garansi replace 3 bulan tanpa penurunan drastis kapasitas.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- CARD 2: UPGRADE NVME SSD & RAM DDR5 -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-md flex flex-col justify-between group hover:border-slate-300 transition-all">
-                    <div>
-                        <!-- Top Header Pill & Arrow -->
-                        <div class="flex items-center justify-between mb-5">
-                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200">
-                                Performa Ekstrem
-                            </span>
-                            <span class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 group-hover:text-slate-900 group-hover:bg-slate-200 transition-colors text-xs font-bold">
-                                ↗
-                            </span>
-                        </div>
-
-                        <!-- Navy Preview Box -->
-                        <div class="w-full h-36 rounded-2xl bg-[#091E42] border border-blue-900/40 flex flex-col items-center justify-center p-4 text-center my-2 shadow-inner">
-                            <div class="w-9 h-9 rounded-xl bg-blue-400/20 text-blue-300 flex items-center justify-center mb-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                                </svg>
-                            </div>
-                            <p class="text-xs font-black tracking-wider text-white">UP TO 7400 MB/S</p>
-                            <p class="text-[10px] text-blue-200/80 mt-0.5">PCIe Gen 4.0 NVMe High Endurance</p>
-                        </div>
-
-                        <!-- Title & Description -->
-                        <h4 class="mt-4 text-base font-bold text-slate-950">
-                            Upgrade NVMe SSD & RAM DDR5
-                        </h4>
-                        <p class="mt-1 text-xs text-slate-500 leading-relaxed">
-                            Migrasi OS lancar bebas hilang data dan garansi seumur hidup.
-                        </p>
-                    </div>
-                </div>
-
-            </div>
-
         </div>
     </section>
 
@@ -450,7 +376,7 @@
 
             <!-- Right White Button -->
             <div class="relative z-10 flex-shrink-0">
-                <a href="https://wa.me/6281234567890?text=Halo%20fafakomputer%2C%20saya%20ingin%20konsultasi%20kendala%20laptop%20saya." target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-slate-100 text-[#0A1120] font-bold px-7 py-3.5 rounded-full text-xs sm:text-sm tracking-wide transition-all shadow-md hover:shadow-lg active:scale-95 inline-flex items-center gap-2">
+                <a href="https://wa.me/62895365035256?text=Halo%20fafakomputer%2C%20saya%20ingin%20konsultasi%20kendala%20laptop%20saya." target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-slate-100 text-[#0A1120] font-bold px-7 py-3.5 rounded-full text-xs sm:text-sm tracking-wide transition-all shadow-md hover:shadow-lg active:scale-95 inline-flex items-center gap-2">
                     <span>Chat Teknisi Sekarang</span>
                     <span class="text-xs">↗</span>
                 </a>
@@ -505,16 +431,45 @@
                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Layanan / Sparepart</label>
-                        <select name="catalog_item_id"
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Layanan</label>
+                        <select id="catalog_item_id" name="catalog_item_id" onchange="toggleSubcategoryOptions()"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
-                            <option value="">-- Konsultasi / Cek Diagnostik --</option>
+                            <option value="">-- Cek Diagnostik --</option>
                             @foreach ($catalogItems as $item)
-                                <option value="{{ $item->id }}" @selected(old('catalog_item_id') == $item->id)>
-                                    {{ $item->name }} (Rp {{ number_format($item->price_min, 0, ',', '.') }})
+                                <option value="{{ $item->id }}"
+                                        data-name="{{ strtolower($item->name) }}"
+                                        data-subcategories='@json($item->subcategories ?? [])'
+                                        @selected(old('catalog_item_id') == $item->id)>
+                                    {{ $item->name }} (Rp {{ number_format($item->price_min, 0, ',', '.') }}@if($item->price_max && $item->price_max > $item->price_min) – Rp {{ number_format($item->price_max, 0, ',', '.') }}@endif)
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+                </div>
+
+                <!-- Pilihan Subkategori / Varian Layanan (Dinamis dari Admin Panel) -->
+                <div id="subcategoryOptionWrapper" class="hidden rounded-2xl bg-blue-50/70 border border-blue-200/80 p-4 space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="subcategory_name" class="block text-xs font-bold text-[#0A1120]">
+                                Pilih Varian / Subkategori Layanan
+                            </label>
+                            <span id="subcategoryPriceBadge" class="px-2.5 py-0.5 rounded-full bg-[#1D4ED8] text-white text-[11px] font-bold">
+                                -
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mb-2">Pilih opsi yang sesuai dengan kebutuhan Anda.</p>
+                        <select id="subcategory_name" name="subcategory_name" onchange="updateSubcategoryPriceAndNote()"
+                                class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-[#1D4ED8] outline-none">
+                        </select>
+                    </div>
+                    <div id="subcategoryNoteWrapper" class="hidden">
+                        <label for="subcategory_note" class="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Tulis Detail Request (Merek / Tipe yang Diinginkan)
+                        </label>
+                        <input type="text" id="subcategory_note" name="subcategory_note" value="{{ old('subcategory_note') }}"
+                               placeholder="Contoh: Minta pakai Honeywell PTM7950 atau baterai seri tertentu"
+                               class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-[#1D4ED8] outline-none">
                     </div>
                 </div>
 
@@ -598,7 +553,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Penyerahan <span class="text-rose-500">*</span></label>
                         <select id="delivery_method" name="delivery_method" onchange="togglePickupAddress()" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
-                            <option value="pickup_courier" @selected(old('delivery_method') === 'pickup_courier')>Kurir Safe-Box</option>
+                            <option value="pickup_courier" @selected(old('delivery_method') === 'pickup_courier')>Kurir fafakomputer</option>
                             <option value="drop_off_delivery" @selected(old('delivery_method') === 'drop_off_delivery')>Kirim Mandiri / Drop-off</option>
                         </select>
                     </div>
@@ -621,10 +576,36 @@
                 </div>
 
                 <div id="pickupAddressWrapper">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Penjemputan Kurir Safe-Box <span class="text-rose-500">*</span></label>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-1.5">
+                        <label for="pickup_address" class="block text-xs font-semibold text-slate-700">
+                            Alamat Penjemputan Kurir fafakomputer <span class="text-rose-500">*</span>
+                        </label>
+                        <button type="button" id="detectLocationBtn" onclick="detectCustomerLocation()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] text-[11px] font-bold border border-blue-200 transition-all cursor-pointer self-start sm:self-auto">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span id="detectLocationText">Ambil Lokasi Otomatis</span>
+                        </button>
+                    </div>
                     <input type="text" id="pickup_address" name="pickup_address" value="{{ old('pickup_address') }}"
-                           placeholder="Masukkan alamat lengkap penjemputan unit..."
+                           placeholder="Ketik alamat lengkap atau klik Ambil Lokasi Otomatis..."
                            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
+                    <p id="detectLocationStatus" class="hidden text-[11px] text-slate-500 mt-1"></p>
+                </div>
+
+                <!-- Lokasi Workshop fafakomputer (Muncul saat memilih Kirim Mandiri / Drop-off) -->
+                <div id="dropOffLocationWrapper" class="hidden rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-[#0A1120]">Lokasi Workshop fafakomputer</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Silakan antar atau kirim unit laptop Anda sesuai jadwal ke titik lokasi kami.</p>
+                    </div>
+                    <a href="https://maps.app.goo.gl/n2UxrmZsGAYsXcbs7" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all whitespace-nowrap shrink-0">
+                        <span>Buka Google Maps</span>
+                        <span class="text-xs">↗</span>
+                    </a>
                 </div>
 
                 <!-- Modal Footer Actions -->
@@ -645,9 +626,77 @@
 
         function openRepairModal() {
             togglePickupAddress();
+            toggleSubcategoryOptions();
             repairModal.classList.remove('hidden');
             repairModal.classList.add('flex');
             document.body.classList.add('overflow-hidden');
+        }
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount).toLocaleString('id-ID');
+        }
+
+        function toggleSubcategoryOptions() {
+            const select = document.getElementById('catalog_item_id');
+            const wrapper = document.getElementById('subcategoryOptionWrapper');
+            const subSelect = document.getElementById('subcategory_name');
+            if (!select || !wrapper || !subSelect) return;
+
+            const selected = select.options[select.selectedIndex];
+            let subcategories = [];
+            try {
+                subcategories = selected ? JSON.parse(selected.getAttribute('data-subcategories') || '[]') : [];
+            } catch (e) {
+                subcategories = [];
+            }
+
+            subSelect.innerHTML = '';
+
+            if (Array.isArray(subcategories) && subcategories.length > 0) {
+                subcategories.forEach(sub => {
+                    const isCustom = Boolean(sub.is_custom_price) || sub.price === null || sub.price === '';
+                    const priceText = isCustom ? 'Tergantung harga' : formatRupiah(sub.price);
+                    const opt = document.createElement('option');
+                    opt.value = sub.name;
+                    opt.textContent = `${sub.name} — ${priceText}`;
+                    opt.setAttribute('data-price', isCustom ? '' : sub.price);
+                    opt.setAttribute('data-custom', isCustom ? '1' : '0');
+                    subSelect.appendChild(opt);
+                });
+
+                wrapper.classList.remove('hidden');
+                subSelect.disabled = false;
+                updateSubcategoryPriceAndNote();
+            } else {
+                wrapper.classList.add('hidden');
+                subSelect.disabled = true;
+                const noteWrapper = document.getElementById('subcategoryNoteWrapper');
+                if (noteWrapper) noteWrapper.classList.add('hidden');
+            }
+        }
+
+        function updateSubcategoryPriceAndNote() {
+            const subSelect = document.getElementById('subcategory_name');
+            const badge = document.getElementById('subcategoryPriceBadge');
+            const noteWrapper = document.getElementById('subcategoryNoteWrapper');
+            const noteInput = document.getElementById('subcategory_note');
+            if (!subSelect || subSelect.disabled || !subSelect.options.length) return;
+
+            const selected = subSelect.options[subSelect.selectedIndex];
+            const isCustom = selected.getAttribute('data-custom') === '1';
+            const price = selected.getAttribute('data-price');
+
+            if (badge) {
+                badge.textContent = isCustom || !price ? 'Tergantung Harga' : formatRupiah(price);
+            }
+
+            const isRequest = isCustom && selected.value.toLowerCase().includes('request');
+            if (noteWrapper) {
+                noteWrapper.classList.toggle('hidden', !isRequest);
+                if (!isRequest && noteInput) {
+                    noteInput.value = '';
+                }
+            }
         }
 
         function closeRepairModal() {
@@ -659,11 +708,70 @@
         function togglePickupAddress() {
             const method = document.getElementById('delivery_method').value;
             const wrapper = document.getElementById('pickupAddressWrapper');
+            const dropOffWrapper = document.getElementById('dropOffLocationWrapper');
             const input = document.getElementById('pickup_address');
             const isCourier = method === 'pickup_courier';
             wrapper.classList.toggle('hidden', !isCourier);
+            if (dropOffWrapper) {
+                dropOffWrapper.classList.toggle('hidden', isCourier);
+            }
             input.required = isCourier;
         }
+
+        function detectCustomerLocation() {
+            const btn = document.getElementById('detectLocationBtn');
+            const btnText = document.getElementById('detectLocationText');
+            const status = document.getElementById('detectLocationStatus');
+            const input = document.getElementById('pickup_address');
+
+            if (!navigator.geolocation) {
+                status.textContent = 'Browser Anda tidak mendukung deteksi lokasi otomatis. Silakan ketik alamat secara manual.';
+                status.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.textContent = 'Mencari lokasi...';
+            status.classList.add('hidden');
+
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lng = position.coords.longitude.toFixed(6);
+                    const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=id`);
+                        const data = await res.json();
+                        if (data && data.display_name) {
+                            input.value = `${data.display_name} (${mapsUrl})`;
+                        } else {
+                            input.value = `Lokasi GPS: ${lat}, ${lng} (${mapsUrl})`;
+                        }
+                    } catch (e) {
+                        input.value = `Lokasi GPS: ${lat}, ${lng} (${mapsUrl})`;
+                    }
+
+                    status.textContent = 'Lokasi berhasil diisi otomatis. Anda dapat melengkapi detail seperti nomor rumah/patokan jika perlu.';
+                    status.classList.remove('hidden');
+                    btn.disabled = false;
+                    btnText.textContent = 'Ambil Lokasi Otomatis';
+                },
+                function () {
+                    status.textContent = 'Izin lokasi ditolak atau gagal terdeteksi. Silakan ketik alamat Anda secara manual.';
+                    status.classList.remove('hidden');
+                    btn.disabled = false;
+                    btnText.textContent = 'Ambil Lokasi Otomatis';
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        @if (request()->boolean('open_repair'))
+            document.addEventListener('DOMContentLoaded', function () {
+                openRepairModal();
+            });
+        @endif
     </script>
 
 @endsection

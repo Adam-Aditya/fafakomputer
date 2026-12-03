@@ -1,10 +1,10 @@
-@extends('layouts.admin', ['title' => 'Member & Loyalty 10x — fafakomputer.'])
+@extends('layouts.admin', ['title' => 'Member & Loyalty 5x — fafakomputer.'])
 
 @section('content')
     <!-- Header -->
     <div class="mb-7">
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1120]">Member &amp; Loyalty 10x</h1>
-        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Daftar member terdaftar pada program 10x Servis Gratis 1x Perawatan Deep Clean.</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1120]">Member &amp; Loyalty 5x</h1>
+        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Daftar member terdaftar pada program 5x Servis Gratis 1x Perawatan Deep Clean.</p>
     </div>
 
     <!-- Table Card -->
@@ -17,7 +17,7 @@
                         <th class="py-3.5 px-4">Nama Member</th>
                         <th class="py-3.5 px-4">No. WhatsApp</th>
                         <th class="py-3.5 px-4">Progres Stamp</th>
-                        <th class="py-3.5 px-4">Voucher Gratis (10x = 1 FREE)</th>
+                        <th class="py-3.5 px-4">Voucher Gratis (5x = 1 FREE)</th>
                         <th class="py-3.5 px-4">Total Servis</th>
                         <th class="py-3.5 px-5 text-right">Aksi</th>
                     </tr>
@@ -39,12 +39,12 @@
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-2.5">
                                     <div class="flex items-center gap-1">
-                                        @for ($i = 1; $i <= 10; $i++)
-                                            <span class="w-2.5 h-2.5 rounded-full {{ $i <= $stamps ? ($stamps === 10 ? 'bg-[#10B981]' : 'bg-[#1D4ED8]') : 'bg-slate-200' }}"></span>
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <span class="w-2.5 h-2.5 rounded-full {{ $i <= $stamps ? ($stamps >= 5 ? 'bg-[#10B981]' : 'bg-[#1D4ED8]') : 'bg-slate-200' }}"></span>
                                         @endfor
                                     </div>
-                                    <span class="text-xs font-bold {{ $stamps === 10 ? 'text-[#10B981]' : 'text-[#0A1120]' }}">
-                                        {{ $stamps }}/10
+                                    <span class="text-xs font-bold {{ $stamps >= 5 ? 'text-[#10B981]' : 'text-[#0A1120]' }}">
+                                        {{ $stamps }}/5
                                     </span>
                                 </div>
                             </td>
@@ -67,6 +67,14 @@
                                             class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0A1120] hover:text-white text-slate-700 text-xs font-semibold transition-all cursor-pointer">
                                         Lihat Riwayat
                                     </button>
+                                    <form action="{{ route('admin.members.reset-password', $member) }}" method="POST" onsubmit="return confirm('Reset password member {{ addslashes($member->name) }} menjadi default (123456)?')">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit"
+                                                class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition-all cursor-pointer">
+                                            Reset Password
+                                        </button>
+                                    </form>
                                     <form action="{{ route('admin.members.destroy', $member) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus member {{ addslashes($member->name) }}?')">
                                         @csrf
                                         @method('DELETE')
@@ -140,7 +148,7 @@
             const data = await res.json();
 
             document.getElementById('lm_member_info').textContent =
-                `${data.member.name} (${data.member.member_tier}) • Stamp: ${data.member.service_stamp_count}/10 • Voucher: ${data.member.free_service_voucher}`;
+                `${data.member.name} (${data.member.member_tier}) • Stamp: ${data.member.service_stamp_count}/5 • Voucher: ${data.member.free_service_voucher}`;
 
             document.getElementById('lm_loading').classList.add('hidden');
 

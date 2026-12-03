@@ -14,7 +14,7 @@
                     {{ $booking->ticket_code }}
                 </span>
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $booking->delivery_method === 'pickup_courier' ? 'bg-blue-50 text-[#1D4ED8]' : 'bg-slate-100 text-slate-700' }}">
-                    {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir Safe-Box' : 'Kirim Mandiri' }}
+                    {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri' }}
                 </span>
                 @if ($isCancelled)
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600">Dibatalkan</span>

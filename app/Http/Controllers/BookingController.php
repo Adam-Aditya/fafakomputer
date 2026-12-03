@@ -27,9 +27,15 @@ class BookingController extends Controller
             'power_status' => ['required', 'string', 'max:100'],
             'accessories' => ['nullable', 'array'],
             'accessories.*' => ['string', 'max:100'],
+            'subcategory_name' => ['nullable', 'string', 'max:150'],
+            'subcategory_note' => ['nullable', 'string', 'max:255'],
+            'thermal_paste_option' => ['nullable', 'string', 'max:150'],
+            'thermal_paste_note' => ['nullable', 'string', 'max:255'],
+            'battery_option' => ['nullable', 'string', 'max:150'],
+            'battery_note' => ['nullable', 'string', 'max:255'],
             'customer_notes' => ['nullable', 'string', 'max:2000'],
         ], [
-            'pickup_address.required_if' => 'Alamat penjemputan wajib diisi jika memilih Kurir Safe-Box.',
+            'pickup_address.required_if' => 'Alamat penjemputan wajib diisi jika memilih Kurir fafakomputer.',
         ]);
 
         $booking = DB::transaction(function () use ($validated) {
@@ -46,8 +52,43 @@ class BookingController extends Controller
                 : null;
 
             $totalPrice = $catalogItem ? (float) $catalogItem->price_min : 0;
+            $itemNameSnapshot = $catalogItem?->name;
+
+            $selectedSubName = $validated['subcategory_name']
+                ?? $validated['thermal_paste_option']
+                ?? $validated['battery_option']
+                ?? null;
+            $selectedSubNote = $validated['subcategory_note']
+                ?? $validated['thermal_paste_note']
+                ?? $validated['battery_note']
+                ?? null;
+
+            if ($catalogItem && $selectedSubName) {
+                $matchedSub = collect($catalogItem->subcategories ?? [])->firstWhere('name', $selectedSubName);
+                if ($matchedSub) {
+                    $totalPrice = (!empty($matchedSub['is_custom_price']) || is_null($matchedSub['price']))
+                        ? 0
+                        : (float) $matchedSub['price'];
+                } else {
+                    $totalPrice = match ($selectedSubName) {
+                        'Pasta dari kami (fafakomputer)', 'Baterai dari pelanggan (bawa sendiri)' => 75000,
+                        'Pasta dari pelanggan (bawa sendiri)' => 50000,
+                        'Request pasta tertentu', 'Baterai dari kami (fafakomputer)', 'Request baterai tertentu' => 0,
+                        default => $totalPrice,
+                    };
+                }
+                $itemNameSnapshot = "{$catalogItem->name} ({$selectedSubName})";
+            }
 
             $conditionSummary = "Fisik: {$validated['physical_condition']} | Layar: {$validated['screen_condition']} | Status: {$validated['power_status']}";
+            if (!empty($selectedSubName)) {
+                $subInfo = $selectedSubName;
+                if (!empty($selectedSubNote)) {
+                    $subInfo .= " ({$selectedSubNote})";
+                }
+                $conditionSummary .= " | Varian: {$subInfo}";
+            }
+
             $notes = trim((string) ($validated['customer_notes'] ?? ''));
             $issueComplaint = $notes !== '' ? $notes : $conditionSummary;
 
@@ -68,6 +109,8 @@ class BookingController extends Controller
                     'screen_condition' => $validated['screen_condition'],
                     'power_status' => $validated['power_status'],
                     'accessories' => $validated['accessories'] ?? [],
+                    'subcategory_name' => $selectedSubName,
+                    'subcategory_note' => $selectedSubNote,
                     'customer_notes' => $notes !== '' ? $notes : null,
                 ],
                 'total_price' => $totalPrice,
@@ -77,8 +120,8 @@ class BookingController extends Controller
                 BookingItem::create([
                     'booking_id' => $booking->id,
                     'catalog_item_id' => $catalogItem->id,
-                    'item_name_snapshot' => $catalogItem->name,
-                    'agreed_price' => $catalogItem->price_min,
+                    'item_name_snapshot' => $itemNameSnapshot ?? $catalogItem->name,
+                    'agreed_price' => $totalPrice,
                     'warranty_until' => now()->addDays($catalogItem->warranty_days)->toDateString(),
                 ]);
             }

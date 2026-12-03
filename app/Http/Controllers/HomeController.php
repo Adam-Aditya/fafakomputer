@@ -13,7 +13,9 @@ class HomeController extends Controller
      */
     public function index(): View
     {
-        $catalogItems = CatalogItem::where('is_active', true)->get();
+        $catalogItems = CatalogItem::where('is_active', true)
+            ->where('category', 'service')
+            ->get();
 
         return view('pages.landing', compact('catalogItems'));
     }

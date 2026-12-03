@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth scroll-pt-28">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,14 +28,16 @@
 
             <!-- Center Pill Navigation Container -->
             <nav class="hidden md:flex items-center gap-7 bg-white border border-slate-200/80 px-7 py-2.5 rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-                <a href="{{ route('home') }}#katalog" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
-                    Katalog Layanan
-                </a>
-                <a href="{{ route('home') }}#diagnostik" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                <button type="button"
+                        onclick="if (typeof openRepairModal === 'function') { openRepairModal(); } else { window.location.href = '{{ route('home', ['open_repair' => 1]) }}'; }"
+                        class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
                     Diagnostik
-                </a>
+                </button>
                 <a href="{{ route('home') }}#loyalty" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
-                    Loyalty 10x
+                    Loyalty 5x
+                </a>
+                <a href="{{ route('home') }}#katalog" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                    Katalog
                 </a>
                 <a href="{{ route('tracking.index') }}" class="text-xs sm:text-sm font-medium {{ request()->routeIs('tracking.index') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }} transition-colors">
                     Tracking
@@ -66,7 +68,7 @@
                                 @if ($user->role === 'customer')
                                     <div class="mt-2 flex items-center justify-between text-[11px] font-semibold bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
                                         <span class="text-slate-600">Loyalty Stamp</span>
-                                        <span class="text-[#1D4ED8]">{{ $user->service_stamp_count }}/10</span>
+                                        <span class="text-[#1D4ED8]">{{ $user->service_stamp_count }}/5</span>
                                     </div>
                                 @endif
                             </div>
