@@ -1,4 +1,4 @@
-@extends('layouts.admin', ['title' => 'Dashboard Admin — fafakomputer.'])
+@extends('layouts.admin', ['title' => 'Dashboard Admin - fafakomputer.'])
 
 @section('content')
     <!-- Header Halaman -->
@@ -36,7 +36,7 @@
                                     <span class="text-xs font-bold text-[#0A1120]">{{ $notif->ticket_code }}</span>
                                     <span class="text-[10px] text-slate-400">{{ $notif->created_at?->diffForHumans() }}</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-0.5 truncate">{{ $notif->customer_name }} — {{ $notif->laptop_brand_series }}</p>
+                                <p class="text-xs text-slate-600 mt-0.5 truncate">{{ $notif->customer_name }} - {{ $notif->laptop_brand_series }}</p>
                             </a>
                         @empty
                             <div class="px-4 py-6 text-center text-xs text-slate-500">

@@ -14,6 +14,7 @@ class CatalogItem extends Model
 
     protected $fillable = [
         'category',
+        'product_type',
         'name',
         'slug',
         'image_path',

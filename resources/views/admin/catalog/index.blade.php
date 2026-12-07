@@ -7,7 +7,7 @@
     $addButtonLabel = $isSparepartSection ? '+ Tambah Barang Katalog' : '+ Tambah Layanan';
 @endphp
 
-@extends('layouts.admin', ['title' => $pageTitle . ' — fafakomputer.'])
+@extends('layouts.admin', ['title' => $pageTitle . ' - fafakomputer.'])
 
 @section('content')
     <!-- Header -->
@@ -16,10 +16,18 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1120]">{{ $pageTitle }}</h1>
             <p class="text-xs sm:text-sm text-[#64748B] mt-1">{{ $pageSubtitle }}</p>
         </div>
-        <button type="button" onclick="openCatalogModal()"
-                class="inline-flex items-center justify-center gap-2 bg-[#0A1120] hover:bg-black text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer self-start sm:self-auto">
-            <span>{{ $addButtonLabel }}</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            @if ($isSparepartSection)
+                <button type="button" onclick="openVoucherModal()"
+                        class="inline-flex items-center justify-center gap-2 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer">
+                    <span>+ Tambah Voucher</span>
+                </button>
+            @endif
+            <button type="button" onclick="openCatalogModal()"
+                    class="inline-flex items-center justify-center gap-2 bg-[#0A1120] hover:bg-black text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer">
+                <span>{{ $addButtonLabel }}</span>
+            </button>
+        </div>
     </div>
 
     <!-- Table Card -->
@@ -68,9 +76,15 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $item->category === 'service' ? 'bg-blue-50 text-[#1D4ED8]' : 'bg-slate-100 text-slate-700' }}">
-                                    {{ $item->category === 'service' ? 'Service' : 'Sparepart' }}
-                                </span>
+                                @if ($item->category === 'service')
+                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1D4ED8]">
+                                        Service
+                                    </span>
+                                @else
+                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ ($item->product_type ?? 'physical') === 'digital' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700' }}">
+                                        {{ ($item->product_type ?? 'physical') === 'digital' ? 'Produk Digital' : 'Produk Fisik' }}
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4">
                                 @if ($item->badge_label)
@@ -78,7 +92,7 @@
                                         {{ $item->badge_label }}
                                     </span>
                                 @else
-                                    <span class="text-slate-400 text-xs">—</span>
+                                    <span class="text-slate-400 text-xs">-</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap font-bold text-[#0A1120]">
@@ -136,6 +150,138 @@
         @endif
     </div>
 
+    @if ($isSparepartSection)
+        <!-- Daftar Voucher Katalog -->
+        <div class="mt-8 bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-[#0A1120]">Daftar Voucher Katalog</h2>
+                    <p class="text-xs text-[#64748B]">Kode voucher diskon yang dapat digunakan pelanggan saat membeli produk di halaman /katalog.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-blue-50 text-[#1D4ED8] text-xs font-bold">{{ ($vouchers ?? collect())->count() }} Voucher</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                            <th class="py-3 px-5">Kode Voucher</th>
+                            <th class="py-3 px-4">Nominal / Diskon</th>
+                            <th class="py-3 px-4">Kuota Pengguna</th>
+                            <th class="py-3 px-4">Min. Belanja</th>
+                            <th class="py-3 px-4">Berlaku Sampai</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                        @forelse ($vouchers ?? [] as $voucher)
+                            <tr class="hover:bg-slate-50/60 transition-colors">
+                                <td class="py-3 px-5 font-extrabold text-[#0A1120] tracking-wide">{{ $voucher->code }}</td>
+                                <td class="py-3 px-4 font-bold text-[#1D4ED8]">
+                                    {{ $voucher->discount_type === 'percent' ? rtrim(rtrim(number_format($voucher->discount_value, 2, '.', ''), '0'), '.') . '%' : 'Rp ' . number_format($voucher->discount_value, 0, ',', '.') }}
+                                </td>
+                                <td class="py-3 px-4 font-medium text-slate-700">
+                                    {{ $voucher->used_count }} / {{ $voucher->max_uses ?? '∞' }}
+                                </td>
+                                <td class="py-3 px-4 text-slate-600">
+                                    Rp {{ number_format($voucher->min_purchase, 0, ',', '.') }}
+                                </td>
+                                <td class="py-3 px-4 text-xs text-slate-500">
+                                    {{ $voucher->expires_at ? $voucher->expires_at->locale('id')->translatedFormat('d M Y') : 'Tanpa batas' }}
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $voucher->is_active ? 'bg-emerald-50 text-[#10B981]' : 'bg-slate-100 text-slate-500' }}">
+                                        {{ $voucher->is_active ? 'Aktif' : 'Nonaktif' }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-5 text-right">
+                                    <form action="{{ route('admin.vouchers.destroy', $voucher) }}" method="POST" onsubmit="return confirm('Hapus voucher {{ $voucher->code }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-8 text-center text-xs text-[#64748B]">Belum ada voucher diskon katalog.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal Tambah Voucher -->
+        <div id="voucherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-lg my-8 overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-[#0A1120] text-white">
+                    <h3 class="text-base font-bold">Tambah Voucher Katalog</h3>
+                    <button type="button" onclick="closeVoucherModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+                </div>
+
+                <form id="voucherForm" action="{{ route('admin.vouchers.store') }}" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Voucher <span class="text-rose-500">*</span></label>
+                        <input type="text" name="code" required placeholder="Contoh: FAFA20 atau PROMO15"
+                               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm uppercase focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Nominal <span class="text-rose-500">*</span></label>
+                            <select name="discount_type" required
+                                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] outline-none bg-white">
+                                <option value="fixed">Nominal Angka (Rp)</option>
+                                <option value="percent">Persentase Diskon (%)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal / Diskon <span class="text-rose-500">*</span></label>
+                            <input type="number" name="discount_value" min="1" required placeholder="Contoh: 25000 atau 15"
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Maksimal Pengguna</label>
+                            <input type="number" name="max_uses" min="1" placeholder="Misal: 50"
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Min. Belanja (Rp)</label>
+                            <input type="number" name="min_purchase" min="0" value="0"
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Berlaku Sampai</label>
+                            <input type="date" name="expires_at" min="{{ now()->toDateString() }}"
+                                   class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" id="v_active" name="is_active" value="1" checked class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                        <label for="v_active" class="text-xs font-semibold text-slate-700">Aktifkan Voucher</label>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" onclick="closeVoucherModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm cursor-pointer">
+                            Simpan Voucher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     <!-- Modal Tambah / Edit Item -->
     <div id="catalogModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
@@ -155,12 +301,22 @@
                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
-                        <select id="cat_category" name="category" onchange="toggleStockField()" required
-                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
-                            <option value="service">Service (Perawatan / Repasta)</option>
-                            <option value="sparepart">Sparepart (Baterai / NVMe SSD / RAM DDR5)</option>
-                        </select>
+                        @if ($isSparepartSection)
+                            <input type="hidden" id="cat_category" name="category" value="sparepart">
+                            <label for="cat_product_type" class="block text-xs font-semibold text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
+                            <select id="cat_product_type" name="product_type" required
+                                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
+                                <option value="physical">Produk Fisik</option>
+                                <option value="digital">Produk Digital</option>
+                            </select>
+                        @else
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
+                            <select id="cat_category" name="category" onchange="toggleStockField()" required
+                                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
+                                <option value="service">Service (Perawatan / Repasta)</option>
+                                <option value="sparepart">Sparepart</option>
+                            </select>
+                        @endif
                     </div>
                 </div>
 
@@ -202,8 +358,8 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-                    <div id="stockFieldWrapper" class="hidden">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Sparepart</label>
+                    <div id="stockFieldWrapper" class="{{ $isSparepartSection ? '' : 'hidden' }}">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Produk</label>
                         <input type="number" id="cat_stock" name="stock" min="0" value="10"
                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                     </div>
@@ -255,8 +411,12 @@
 
     function toggleStockField() {
         const category = document.getElementById('cat_category').value;
-        const wrapper = document.getElementById('stockFieldWrapper');
-        wrapper.classList.toggle('hidden', category !== 'sparepart');
+        const isSparepart = category === 'sparepart';
+        document.getElementById('stockFieldWrapper').classList.toggle('hidden', !isSparepart);
+        const typeWrapper = document.getElementById('productTypeFieldWrapper');
+        if (typeWrapper) {
+            typeWrapper.classList.toggle('hidden', !isSparepart);
+        }
     }
 
     function addSubcategoryRow(data = { name: '', price: '', is_custom_price: false }) {
@@ -298,6 +458,8 @@
         catalogForm.reset();
         document.getElementById('subcategoriesContainer').innerHTML = '';
         document.getElementById('cat_category').value = '{{ $sectionCategory ?? "service" }}';
+        const pt = document.getElementById('cat_product_type');
+        if (pt) pt.value = 'physical';
         document.getElementById('cat_active').checked = true;
         toggleStockField();
         catalogModal.classList.remove('hidden');
@@ -312,6 +474,8 @@
 
         document.getElementById('cat_name').value = item.name || '';
         document.getElementById('cat_category').value = item.category || 'service';
+        const pt = document.getElementById('cat_product_type');
+        if (pt) pt.value = item.product_type || 'physical';
         document.getElementById('cat_badge').value = item.badge_label || '';
         document.getElementById('cat_metric').value = item.highlight_metric || '';
         document.getElementById('cat_description').value = item.description || '';
@@ -335,6 +499,24 @@
     function closeCatalogModal() {
         catalogModal.classList.add('hidden');
         catalogModal.classList.remove('flex');
+    }
+
+    function openVoucherModal() {
+        const vm = document.getElementById('voucherModal');
+        const vf = document.getElementById('voucherForm');
+        if (vf) vf.reset();
+        if (vm) {
+            vm.classList.remove('hidden');
+            vm.classList.add('flex');
+        }
+    }
+
+    function closeVoucherModal() {
+        const vm = document.getElementById('voucherModal');
+        if (vm) {
+            vm.classList.add('hidden');
+            vm.classList.remove('flex');
+        }
     }
 </script>
 @endpush

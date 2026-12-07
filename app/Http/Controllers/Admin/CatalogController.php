@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CatalogItem;
+use App\Models\Voucher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -24,14 +25,16 @@ class CatalogController extends Controller
     {
         $sectionCategory = 'sparepart';
         $items = CatalogItem::where('category', 'sparepart')->latest()->paginate(15);
+        $vouchers = Voucher::latest()->get();
 
-        return view('admin.catalog.index', compact('items', 'sectionCategory'));
+        return view('admin.catalog.index', compact('items', 'sectionCategory', 'vouchers'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'category' => ['required', 'in:service,sparepart'],
+            'product_type' => ['nullable', 'in:physical,digital'],
             'name' => ['required', 'string', 'max:255'],
             'badge_label' => ['nullable', 'string', 'max:100'],
             'highlight_metric' => ['nullable', 'string', 'max:100'],
@@ -63,6 +66,7 @@ class CatalogController extends Controller
 
         CatalogItem::create([
             'category' => $validated['category'],
+            'product_type' => $validated['category'] === 'sparepart' ? ($validated['product_type'] ?? 'physical') : 'physical',
             'name' => $validated['name'],
             'slug' => $slug,
             'image_path' => $imagePath,
@@ -88,6 +92,7 @@ class CatalogController extends Controller
     {
         $validated = $request->validate([
             'category' => ['required', 'in:service,sparepart'],
+            'product_type' => ['nullable', 'in:physical,digital'],
             'name' => ['required', 'string', 'max:255'],
             'badge_label' => ['nullable', 'string', 'max:100'],
             'highlight_metric' => ['nullable', 'string', 'max:100'],
@@ -114,6 +119,7 @@ class CatalogController extends Controller
 
         $catalogItem->update([
             'category' => $validated['category'],
+            'product_type' => $validated['category'] === 'sparepart' ? ($validated['product_type'] ?? 'physical') : 'physical',
             'name' => $validated['name'],
             'image_path' => $catalogItem->image_path,
             'badge_label' => $validated['badge_label'] ?? null,

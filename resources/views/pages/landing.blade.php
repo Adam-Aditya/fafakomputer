@@ -2,6 +2,81 @@
 
 @section('content')
 
+    @if (session('booking_ticket_info'))
+        @php $ticketInfo = session('booking_ticket_info'); @endphp
+        <!-- POP-UP SUKSES BOOKING: SALIN KODE BOOKING & NO. TELEPON -->
+        <div id="bookingSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 overflow-y-auto">
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-md overflow-hidden my-8">
+                <!-- Header -->
+                <div class="bg-[#0A1120] px-6 py-6 text-center text-white relative overflow-hidden">
+                    <div class="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-52 h-24 bg-[#10B981]/25 blur-2xl rounded-full"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-extrabold tracking-tight">Permintaan Servis Terkirim!</h3>
+                        <p class="text-xs text-slate-300 mt-1">Salin Kode Booking &amp; No. Telepon di bawah ini untuk melacak progres servis Anda di menu Tracking.</p>
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="p-6 space-y-4">
+                    <div class="text-xs text-slate-500 text-center">
+                        Unit: <strong class="text-[#0A1120]">{{ $ticketInfo['laptop_brand_series'] }}</strong>
+                    </div>
+
+                    <!-- Kode Booking -->
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Kode Booking</span>
+                            <span id="copyTicketCode" class="text-base font-extrabold text-[#0A1120] tracking-wide">{{ $ticketInfo['ticket_code'] }}</span>
+                        </div>
+                        <button type="button"
+                                onclick="copyFieldText('{{ $ticketInfo['ticket_code'] }}', this)"
+                                class="px-3.5 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-bold transition-all shrink-0 cursor-pointer">
+                            Salin
+                        </button>
+                    </div>
+
+                    <!-- Nomor Telepon / WhatsApp -->
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">No. Telepon / WhatsApp</span>
+                            <span id="copyCustomerWa" class="text-base font-extrabold text-[#0A1120] tracking-wide">{{ $ticketInfo['customer_wa'] }}</span>
+                        </div>
+                        <button type="button"
+                                onclick="copyFieldText('{{ $ticketInfo['customer_wa'] }}', this)"
+                                class="px-3.5 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-bold transition-all shrink-0 cursor-pointer">
+                            Salin
+                        </button>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-2 space-y-2.5">
+                        <button type="button"
+                                onclick="copyFieldText('Kode Booking: {{ $ticketInfo['ticket_code'] }}\nNo. Telepon: {{ $ticketInfo['customer_wa'] }}', this, 'Salin Keduanya')"
+                                class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-bold transition-all cursor-pointer">
+                            Salin Kode Booking &amp; No. Telepon
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="closeBookingSuccessModal()"
+                                    class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-all cursor-pointer">
+                                Tutup
+                            </button>
+                            <a href="{{ route('tracking.index', ['ticket_code' => $ticketInfo['ticket_code'], 'customer_wa' => $ticketInfo['customer_wa']]) }}"
+                               class="py-2.5 px-4 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold text-center transition-all">
+                                Cek Tracking ↗
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     @if (session('booking_success'))
         <div class="mb-6 rounded-2xl bg-emerald-50 border border-emerald-200 px-5 py-4 flex items-center justify-between gap-4 text-sm text-emerald-900 shadow-xs">
             <div class="flex items-center gap-3">
@@ -55,38 +130,12 @@
                 </a>
             </div>
 
-            <!-- Hero Bottom Credibility & Social Bar -->
-            <div class="w-full mt-14 sm:mt-20 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs">
-                
-                <!-- Left: Certified Technician ESD Badge -->
-                <div class="flex items-center gap-3 text-left">
-                    <div class="flex -space-x-1.5">
-                        <span class="w-7 h-7 rounded-full bg-blue-600 border border-slate-900 text-[10px] font-bold flex items-center justify-center text-white">FK</span>
-                        <span class="w-7 h-7 rounded-full bg-sky-500 border border-slate-900 text-[10px] font-bold flex items-center justify-center text-white">LAB</span>
-                        <span class="w-7 h-7 rounded-full bg-emerald-500 border border-slate-900 text-[10px] font-bold flex items-center justify-center text-white">PRO</span>
-                    </div>
-                    <div>
-                        <p class="font-bold text-slate-200">Ditangani Teknisi Bersertifikat</p>
-                        <p class="text-[11px] text-slate-400">Peralatan ESD-Safe & Lab Standar</p>
-                    </div>
-                </div>
-
-                <!-- Right: Social Links -->
-                <div class="flex items-center gap-5 text-slate-400 font-medium text-xs">
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors flex items-center gap-1">
-                        <span>Instagram</span>
-                        <span class="text-[10px]">↗</span>
-                    </a>
-                    <a href="https://wa.me/62895365035256" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors flex items-center gap-1">
-                        <span>WhatsApp</span>
-                        <span class="text-[10px]">↗</span>
-                    </a>
-                    <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors flex items-center gap-1">
-                        <span>TikTok</span>
-                        <span class="text-[10px]">↗</span>
-                    </a>
-                </div>
-
+            <!-- Hero Bottom Social Link -->
+            <div class="w-full mt-12 sm:mt-16 pt-6 border-t border-slate-800/80 flex items-center justify-end text-xs">
+                <a href="https://wa.me/62895365035256" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white font-medium transition-colors flex items-center gap-1">
+                    <span>WhatsApp</span>
+                    <span class="text-[10px]">↗</span>
+                </a>
             </div>
 
         </div>
@@ -109,7 +158,7 @@
             <!-- Right Large Editorial Text -->
             <div class="lg:col-span-9">
                 <p class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 leading-[1.35]">
-                    Di fafakomputer, kami bukan sekadar memperbaiki laptop — kami mengembalikan performa optimalnya. Berdiri dengan standar teknisi laboratorium, bebas cemas dengan transparansi penuh & keuntungan loyalitas: 
+                    Di fafakomputer, kami bukan sekadar memperbaiki laptop - kami mengembalikan performa optimalnya. Berdiri dengan standar teknisi laboratorium, bebas cemas dengan transparansi penuh & keuntungan loyalitas: 
                     <a href="#loyalty" class="text-blue-600 underline decoration-blue-500 decoration-2 underline-offset-4 hover:text-blue-700 transition-colors">
                         5x Servis Gratis 1x Perawatan Deep Clean
                     </a>.
@@ -138,7 +187,7 @@
 
                     <!-- Title -->
                     <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
-                        Layanan Antar–Jemput & On–Site Pickup — perbaikan tanpa repot ke workshop.
+                        Layanan Antar–Jemput & On–Site Pickup - perbaikan tanpa repot ke workshop.
                     </h3>
 
                     <!-- Subtitle -->
@@ -434,7 +483,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Layanan</label>
                         <select id="catalog_item_id" name="catalog_item_id" onchange="toggleSubcategoryOptions()"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
-                            <option value="">-- Cek Diagnostik --</option>
+                            <option value="">-- Pilih --</option>
                             @foreach ($catalogItems as $item)
                                 <option value="{{ $item->id }}"
                                         data-name="{{ strtolower($item->name) }}"
@@ -559,19 +608,20 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Jadwal <span class="text-rose-500">*</span></label>
-                        <input type="date" name="scheduled_date" required
+                        <input type="date" id="scheduled_date" name="scheduled_date" required onchange="refreshTimeSlots()"
                                min="{{ now()->toDateString() }}"
                                value="{{ old('scheduled_date', now()->toDateString()) }}"
                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Slot Waktu <span class="text-rose-500">*</span></label>
-                        <select name="scheduled_time_slot" required
+                        <select id="scheduled_time_slot" name="scheduled_time_slot" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
                             <option value="09:00 - 12:00">09:00 - 12:00</option>
                             <option value="13:00 - 16:00">13:00 - 16:00</option>
                             <option value="16:00 - 19:00">16:00 - 19:00</option>
                         </select>
+                        <p id="slotFullNotice" class="hidden text-[11px] text-rose-600 font-semibold mt-1">Semua slot pada tanggal ini sudah penuh. Pilih tanggal lain.</p>
                     </div>
                 </div>
 
@@ -580,14 +630,21 @@
                         <label for="pickup_address" class="block text-xs font-semibold text-slate-700">
                             Alamat Penjemputan Kurir fafakomputer <span class="text-rose-500">*</span>
                         </label>
-                        <button type="button" id="detectLocationBtn" onclick="detectCustomerLocation()"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] text-[11px] font-bold border border-blue-200 transition-all cursor-pointer self-start sm:self-auto">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            <span id="detectLocationText">Ambil Lokasi Otomatis</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="detectLocationBtn" onclick="detectCustomerLocation()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] text-[11px] font-bold border border-blue-200 transition-all cursor-pointer">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <span id="detectLocationText">Ambil Lokasi Otomatis</span>
+                            </button>
+                            <a href="https://wa.me/62895365035256?text=Halo%20kurir%20fafakomputer%2C%20saya%20ingin%20koordinasi%20penjemputan%20laptop%20saya." target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200 transition-all">
+                                <span>Hubungi Kurir</span>
+                                <span class="text-[10px]">↗</span>
+                            </a>
+                        </div>
                     </div>
                     <input type="text" id="pickup_address" name="pickup_address" value="{{ old('pickup_address') }}"
                            placeholder="Ketik alamat lengkap atau klik Ambil Lokasi Otomatis..."
@@ -595,17 +652,24 @@
                     <p id="detectLocationStatus" class="hidden text-[11px] text-slate-500 mt-1"></p>
                 </div>
 
-                <!-- Lokasi Workshop fafakomputer (Muncul saat memilih Kirim Mandiri / Drop-off) -->
+                <!-- Lokasi fafa komputer (Muncul saat memilih Kirim Mandiri / Drop-off) -->
                 <div id="dropOffLocationWrapper" class="hidden rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <p class="text-xs font-bold text-[#0A1120]">Lokasi Workshop fafakomputer</p>
+                        <p class="text-xs font-bold text-[#0A1120]">Lokasi fafa komputer</p>
                         <p class="text-[11px] text-slate-600 mt-0.5">Silakan antar atau kirim unit laptop Anda sesuai jadwal ke titik lokasi kami.</p>
                     </div>
-                    <a href="https://maps.app.goo.gl/n2UxrmZsGAYsXcbs7" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all whitespace-nowrap shrink-0">
-                        <span>Buka Google Maps</span>
-                        <span class="text-xs">↗</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <a href="https://maps.app.goo.gl/n2UxrmZsGAYsXcbs7" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all whitespace-nowrap">
+                            <span>Buka Google Maps</span>
+                            <span class="text-xs">↗</span>
+                        </a>
+                        <a href="https://wa.me/62895365035256?text=Halo%20kurir%20fafakomputer%2C%20saya%20ingin%20koordinasi%20pengiriman%20laptop%20saya." target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all whitespace-nowrap">
+                            <span>Hubungi Kurir</span>
+                            <span class="text-xs">↗</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Modal Footer Actions -->
@@ -627,9 +691,49 @@
         function openRepairModal() {
             togglePickupAddress();
             toggleSubcategoryOptions();
+            refreshTimeSlots();
             repairModal.classList.remove('hidden');
             repairModal.classList.add('flex');
             document.body.classList.add('overflow-hidden');
+        }
+
+        async function refreshTimeSlots() {
+            const dateInput = document.getElementById('scheduled_date');
+            const slotSelect = document.getElementById('scheduled_time_slot');
+            const fullNotice = document.getElementById('slotFullNotice');
+            if (!dateInput || !slotSelect || !dateInput.value) return;
+
+            try {
+                const res = await fetch(`{{ route('booking.booked-slots') }}?date=${encodeURIComponent(dateInput.value)}`);
+                const data = await res.json();
+                const booked = Array.isArray(data.booked_slots) ? data.booked_slots : [];
+
+                let availableCount = 0;
+                let firstAvailableValue = null;
+
+                Array.from(slotSelect.options).forEach(opt => {
+                    const slotVal = opt.value;
+                    const isTaken = booked.includes(slotVal);
+                    opt.disabled = isTaken;
+                    opt.textContent = isTaken ? `${slotVal} (Sudah Dibooking)` : slotVal;
+                    if (!isTaken) {
+                        availableCount++;
+                        if (!firstAvailableValue) {
+                            firstAvailableValue = slotVal;
+                        }
+                    }
+                });
+
+                if (slotSelect.options[slotSelect.selectedIndex]?.disabled && firstAvailableValue) {
+                    slotSelect.value = firstAvailableValue;
+                }
+
+                if (fullNotice) {
+                    fullNotice.classList.toggle('hidden', availableCount > 0);
+                }
+            } catch (e) {
+                // Abaikan jika gagal mengambil slot, validasi server tetap menjaga
+            }
         }
 
         function formatRupiah(amount) {
@@ -658,7 +762,7 @@
                     const priceText = isCustom ? 'Tergantung harga' : formatRupiah(sub.price);
                     const opt = document.createElement('option');
                     opt.value = sub.name;
-                    opt.textContent = `${sub.name} — ${priceText}`;
+                    opt.textContent = `${sub.name} - ${priceText}`;
                     opt.setAttribute('data-price', isCustom ? '' : sub.price);
                     opt.setAttribute('data-custom', isCustom ? '1' : '0');
                     subSelect.appendChild(opt);
@@ -772,6 +876,32 @@
                 openRepairModal();
             });
         @endif
+
+        function closeBookingSuccessModal() {
+            const modal = document.getElementById('bookingSuccessModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        async function copyFieldText(text, btn, defaultLabel = 'Salin') {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+            }
+
+            const original = btn.textContent;
+            btn.textContent = 'Tersalin ✓';
+            setTimeout(() => {
+                btn.textContent = original || defaultLabel;
+            }, 1800);
+        }
     </script>
 
 @endsection

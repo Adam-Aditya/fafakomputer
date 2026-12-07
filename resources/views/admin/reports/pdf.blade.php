@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Laporan Transaksi Servis — fafakomputer.</title>
+    <title>Laporan Transaksi Servis - fafakomputer.</title>
     <style>
         body {
             font-family: DejaVu Sans, sans-serif;
@@ -85,7 +85,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="brand">fafakomputer<span>.</span> — Laporan Dinamis Servis &amp; Sparepart</div>
+        <div class="brand">fafakomputer<span>.</span> - Laporan Dinamis Servis &amp; Sparepart</div>
         <div class="subtitle">Dicetak pada: {{ $filters['printed_at'] }}</div>
     </div>
 

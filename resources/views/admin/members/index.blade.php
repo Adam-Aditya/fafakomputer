@@ -1,4 +1,4 @@
-@extends('layouts.admin', ['title' => 'Member & Loyalty 5x — fafakomputer.'])
+@extends('layouts.admin', ['title' => 'Member & Loyalty 5x - fafakomputer.'])
 
 @section('content')
     <!-- Header -->

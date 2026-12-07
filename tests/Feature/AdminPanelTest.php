@@ -199,6 +199,7 @@ class AdminPanelTest extends TestCase
 
         $response->assertRedirect(route('home'));
         $response->assertSessionHas('booking_success');
+        $response->assertSessionHas('booking_ticket_info');
 
         $this->assertDatabaseHas('bookings', [
             'customer_name' => 'Siti Aminah',
@@ -488,5 +489,205 @@ class AdminPanelTest extends TestCase
         ])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($member);
+    }
+
+    public function test_time_slot_can_only_be_booked_once_per_date(): void
+    {
+        $date = now()->toDateString();
+
+        // Booking pertama untuk slot 09:00 - 12:00 berhasil
+        $this->post(route('booking.store'), [
+            'customer_name' => 'Pelanggan Pertama',
+            'customer_wa' => '081200000001',
+            'laptop_brand_series' => 'ASUS ROG',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => $date,
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Menyala Normal',
+        ])->assertRedirect(route('home'));
+
+        // Booking kedua untuk slot yang sama pada tanggal yang sama ditolak
+        $this->post(route('booking.store'), [
+            'customer_name' => 'Pelanggan Kedua',
+            'customer_wa' => '081200000002',
+            'laptop_brand_series' => 'Lenovo ThinkPad',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => $date,
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Menyala Normal',
+        ])->assertSessionHasErrors('scheduled_time_slot');
+
+        // Endpoint booked-slots melaporkan slot tersebut sudah terisi
+        $this->getJson(route('booking.booked-slots', ['date' => $date]))
+            ->assertOk()
+            ->assertJsonFragment(['09:00 - 12:00']);
+
+        // Slot waktu berbeda pada tanggal yang sama tetap bisa dibooking
+        $this->post(route('booking.store'), [
+            'customer_name' => 'Pelanggan Ketiga',
+            'customer_wa' => '081200000003',
+            'laptop_brand_series' => 'Acer Predator',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => $date,
+            'scheduled_time_slot' => '13:00 - 16:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Menyala Normal',
+        ])->assertRedirect(route('home'));
+    }
+
+    public function test_customer_can_order_from_catalog_with_quantity_and_voucher(): void
+    {
+        $part = CatalogItem::create([
+            'category' => 'sparepart',
+            'name' => 'SSD NVMe 512GB',
+            'slug' => 'ssd-nvme-512gb',
+            'description' => 'SSD NVMe Gen 4',
+            'price_min' => 500000,
+            'warranty_days' => 7,
+            'stock' => 5,
+            'is_active' => true,
+        ]);
+
+        // 2x 500.000 + 50.000 pasang - 10.000 FAFA10 = 1.040.000
+        $response = $this->post(route('catalog.order'), [
+            'catalog_item_id' => $part->id,
+            'quantity' => 2,
+            'installation_option' => 'with_installation',
+            'voucher_code' => 'FAFA10',
+            'customer_name' => 'Pembeli Katalog',
+            'customer_wa' => '081299990000',
+            'laptop_brand_series' => 'Lenovo IdeaPad',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertStringStartsWith('https://wa.me/62895365035256?text=', $response->headers->get('Location'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'Pembeli Katalog',
+            'total_price' => 1040000,
+        ]);
+
+        $part->refresh();
+        $this->assertEquals(3, $part->stock);
+    }
+
+    public function test_digital_product_order_does_not_require_installation_or_shipping_fields(): void
+    {
+        $digital = CatalogItem::create([
+            'category' => 'sparepart',
+            'product_type' => 'digital',
+            'name' => 'Lisensi Windows 11 Pro Original',
+            'slug' => 'lisensi-windows-11-pro',
+            'description' => 'Lisensi digital retail key',
+            'price_min' => 150000,
+            'warranty_days' => 7,
+            'stock' => 20,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('catalog.index', ['product_type' => 'digital']))
+            ->assertOk()
+            ->assertSee('Lisensi Windows 11 Pro Original')
+            ->assertDontSee('Stamp Loyalty');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $member = User::factory()->create(['role' => 'customer', 'service_stamp_count' => 1]);
+
+        $this->actingAs($member)->post(route('catalog.order'), [
+            'catalog_item_id' => $digital->id,
+            'quantity' => 1,
+            'customer_name' => $member->name,
+            'customer_wa' => '081377778888',
+        ]);
+
+        $orderBooking = Booking::where('user_id', $member->id)->latest()->firstOrFail();
+        $this->actingAs($admin)->put(route('admin.bookings.update', $orderBooking), [
+            'status' => 'completed',
+        ]);
+
+        $member->refresh();
+        $this->assertEquals(1, $member->service_stamp_count);
+
+        $digitalResponse = $this->post(route('catalog.order'), [
+            'catalog_item_id' => $digital->id,
+            'quantity' => 2,
+            'voucher_code' => 'DISKON25',
+            'customer_name' => 'Pembeli Digital',
+            'customer_wa' => '081377778888',
+        ]);
+
+        $digitalResponse->assertRedirect();
+        $this->assertStringStartsWith('https://wa.me/62895365035256?text=', $digitalResponse->headers->get('Location'));
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'Pembeli Digital',
+            'delivery_method' => 'digital_delivery',
+            'total_price' => 275000, // 2x 150.000 - 25.000
+        ]);
+
+        $digitalOrder = Booking::where('customer_name', 'Pembeli Digital')->latest()->firstOrFail();
+        $this->assertStringStartsWith('ORD-', $digitalOrder->ticket_code);
+    }
+
+    public function test_admin_can_create_voucher_and_customer_can_use_until_max_uses(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.vouchers.store'), [
+            'code' => 'PROMO20',
+            'discount_type' => 'percent',
+            'discount_value' => 20,
+            'max_uses' => 1,
+            'min_purchase' => 50000,
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.katalog.index'));
+
+        $product = CatalogItem::create([
+            'category' => 'sparepart',
+            'product_type' => 'digital',
+            'name' => 'Office 365',
+            'slug' => 'office-365',
+            'description' => 'Lisensi digital',
+            'price_min' => 100000,
+            'warranty_days' => 7,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        // Cek endpoint live check-voucher -> 20% dari 100.000 = 20.000
+        $this->getJson(route('catalog.check-voucher', ['code' => 'PROMO20', 'subtotal' => 100000]))
+            ->assertOk()
+            ->assertJson(['valid' => true, 'discount_amount' => 20000]);
+
+        // Pemakaian pertama berhasil (total = 80.000)
+        $this->post(route('catalog.order'), [
+            'catalog_item_id' => $product->id,
+            'quantity' => 1,
+            'voucher_code' => 'PROMO20',
+            'customer_name' => 'Pemakai Pertama',
+            'customer_wa' => '081211112222',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('bookings', [
+            'customer_name' => 'Pemakai Pertama',
+            'total_price' => 80000,
+        ]);
+
+        // Pemakaian kedua gagal karena max_uses = 1 sudah habis
+        $this->post(route('catalog.order'), [
+            'catalog_item_id' => $product->id,
+            'quantity' => 1,
+            'voucher_code' => 'PROMO20',
+            'customer_name' => 'Pemakai Kedua',
+            'customer_wa' => '081233334444',
+        ])->assertSessionHasErrors('voucher_code');
     }
 }

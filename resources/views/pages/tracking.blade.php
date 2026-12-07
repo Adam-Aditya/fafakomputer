@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'Tracking Progres Servis — fafakomputer.'])
+@extends('layouts.app', ['title' => 'Tracking Progres Servis - fafakomputer.'])
 
 @section('content')
     @php
@@ -33,7 +33,7 @@
                 <form action="{{ route('tracking.index') }}" method="GET" class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 w-full lg:w-[440px] space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input type="text" name="ticket_code" value="{{ $ticketCode }}" required
-                               placeholder="Kode Tiket (FK-...)"
+                               placeholder="Kode Booking / Pembelian (FK-... / ORD-...)"
                                class="w-full rounded-xl bg-white/95 text-slate-900 px-3.5 py-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-[#3B82F6]">
                         <input type="text" name="customer_wa" value="{{ $customerWa }}" required
                                placeholder="No. WhatsApp"

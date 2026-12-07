@@ -19,6 +19,12 @@ class LoyaltyService
             return;
         }
 
+        // Stamp loyalty hanya diberikan untuk permintaan servis, bukan pembelian produk katalog
+        $orderType = $booking->initial_condition_notes['order_type'] ?? null;
+        if (in_array($orderType, ['catalog_purchase', 'digital_product'], true)) {
+            return;
+        }
+
         DB::transaction(function () use ($booking) {
             // Hindari duplikasi pemberian stamp untuk tiket yang sama
             $alreadyAwarded = LoyaltyLog::where('booking_id', $booking->id)

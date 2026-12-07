@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\BookingController as PublicBookingController;
 use App\Http\Controllers\CatalogController as PublicCatalogController;
 use App\Http\Controllers\HomeController;
@@ -14,6 +15,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [PublicCatalogController::class, 'index'])->name('catalog.index');
+Route::get('/katalog/check-voucher', [PublicCatalogController::class, 'checkVoucher'])->name('catalog.check-voucher');
+Route::post('/katalog/order', [PublicCatalogController::class, 'order'])->name('catalog.order');
+Route::get('/booking/booked-slots', [PublicBookingController::class, 'bookedSlots'])->name('booking.booked-slots');
 Route::post('/booking', [PublicBookingController::class, 'store'])->name('booking.store');
 Route::get('/tracking', [TrackingController::class, 'index'])->name('tracking.index');
 
@@ -39,6 +43,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/catalog', [CatalogController::class, 'store'])->name('catalog.store');
         Route::put('/catalog/{catalogItem}', [CatalogController::class, 'update'])->name('catalog.update');
         Route::delete('/catalog/{catalogItem}', [CatalogController::class, 'destroy'])->name('catalog.destroy');
+
+        // Voucher Katalog
+        Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+        Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
 
         // Kelola Booking Servis
         Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');

@@ -1,4 +1,4 @@
-@extends('layouts.admin', ['title' => 'Laporan Dinamis — fafakomputer.'])
+@extends('layouts.admin', ['title' => 'Laporan Dinamis - fafakomputer.'])
 
 @section('content')
     <!-- Header -->

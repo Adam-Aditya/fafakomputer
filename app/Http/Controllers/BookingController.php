@@ -5,12 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\CatalogItem;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
+    public function bookedSlots(Request $request): JsonResponse
+    {
+        $date = $request->query('date', now()->toDateString());
+
+        $bookedSlots = Booking::whereDate('scheduled_date', $date)
+            ->where('status', '!=', 'cancelled')
+            ->pluck('scheduled_time_slot')
+            ->values();
+
+        return response()->json([
+            'date' => $date,
+            'booked_slots' => $bookedSlots,
+        ]);
+    }
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -39,6 +55,18 @@ class BookingController extends Controller
         ]);
 
         $booking = DB::transaction(function () use ($validated) {
+            $slotTaken = Booking::whereDate('scheduled_date', $validated['scheduled_date'])
+                ->where('scheduled_time_slot', $validated['scheduled_time_slot'])
+                ->where('status', '!=', 'cancelled')
+                ->lockForUpdate()
+                ->exists();
+
+            if ($slotTaken) {
+                throw ValidationException::withMessages([
+                    'scheduled_time_slot' => "Slot waktu {$validated['scheduled_time_slot']} pada tanggal tersebut sudah dibooking. Silakan pilih slot waktu atau tanggal lain.",
+                ]);
+            }
+
             $prefix = 'FK-' . now()->format('Ym') . '-';
             $latestId = (Booking::max('id') ?? 0) + 1;
             $ticketCode = $prefix . str_pad((string) $latestId, 3, '0', STR_PAD_LEFT);
@@ -130,6 +158,12 @@ class BookingController extends Controller
         });
 
         return redirect()->route('home')
-            ->with('booking_success', "Booking servis berhasil dibuat! Kode Tiket Anda: {$booking->ticket_code}");
+            ->with('booking_success', "Booking servis berhasil dibuat! Kode Tiket Anda: {$booking->ticket_code}")
+            ->with('booking_ticket_info', [
+                'ticket_code' => $booking->ticket_code,
+                'customer_wa' => $booking->customer_wa,
+                'customer_name' => $booking->customer_name,
+                'laptop_brand_series' => $booking->laptop_brand_series,
+            ]);
     }
 }
