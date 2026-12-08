@@ -39,7 +39,7 @@ class CatalogController extends Controller
             'badge_label' => ['nullable', 'string', 'max:100'],
             'highlight_metric' => ['nullable', 'string', 'max:100'],
             'description' => ['required', 'string'],
-            'price_min' => ['required', 'numeric', 'min:0'],
+            'price_min' => ['nullable', 'numeric', 'min:0'],
             'price_max' => ['nullable', 'numeric', 'gte:price_min'],
             'subcategories' => ['nullable', 'array'],
             'subcategories.*.name' => ['nullable', 'string', 'max:150'],
@@ -64,6 +64,13 @@ class CatalogController extends Controller
             $imagePath = $request->file('image')->store('catalog', 'public');
         }
 
+        $subcategories = $this->normalizeSubcategories($request->input('subcategories', []));
+        [$priceMin, $priceMax] = $this->resolvePriceRange(
+            $validated['price_min'] ?? null,
+            $validated['price_max'] ?? null,
+            $subcategories
+        );
+
         CatalogItem::create([
             'category' => $validated['category'],
             'product_type' => $validated['category'] === 'sparepart' ? ($validated['product_type'] ?? 'physical') : 'physical',
@@ -73,9 +80,9 @@ class CatalogController extends Controller
             'badge_label' => $validated['badge_label'] ?? null,
             'highlight_metric' => $validated['highlight_metric'] ?? null,
             'description' => $validated['description'],
-            'price_min' => $validated['price_min'],
-            'price_max' => $validated['price_max'] ?? null,
-            'subcategories' => $this->normalizeSubcategories($request->input('subcategories', [])),
+            'price_min' => $priceMin,
+            'price_max' => $priceMax,
+            'subcategories' => $subcategories,
             'warranty_days' => $validated['warranty_days'],
             'stock' => $validated['category'] === 'sparepart' ? ($validated['stock'] ?? 0) : null,
             'stamp_reward' => $validated['stamp_reward'] ?? 1,
@@ -97,7 +104,7 @@ class CatalogController extends Controller
             'badge_label' => ['nullable', 'string', 'max:100'],
             'highlight_metric' => ['nullable', 'string', 'max:100'],
             'description' => ['required', 'string'],
-            'price_min' => ['required', 'numeric', 'min:0'],
+            'price_min' => ['nullable', 'numeric', 'min:0'],
             'price_max' => ['nullable', 'numeric', 'gte:price_min'],
             'subcategories' => ['nullable', 'array'],
             'subcategories.*.name' => ['nullable', 'string', 'max:150'],
@@ -117,6 +124,13 @@ class CatalogController extends Controller
             $catalogItem->image_path = $request->file('image')->store('catalog', 'public');
         }
 
+        $subcategories = $this->normalizeSubcategories($request->input('subcategories', []));
+        [$priceMin, $priceMax] = $this->resolvePriceRange(
+            $validated['price_min'] ?? null,
+            $validated['price_max'] ?? null,
+            $subcategories
+        );
+
         $catalogItem->update([
             'category' => $validated['category'],
             'product_type' => $validated['category'] === 'sparepart' ? ($validated['product_type'] ?? 'physical') : 'physical',
@@ -125,9 +139,9 @@ class CatalogController extends Controller
             'badge_label' => $validated['badge_label'] ?? null,
             'highlight_metric' => $validated['highlight_metric'] ?? null,
             'description' => $validated['description'],
-            'price_min' => $validated['price_min'],
-            'price_max' => $validated['price_max'] ?? null,
-            'subcategories' => $this->normalizeSubcategories($request->input('subcategories', [])),
+            'price_min' => $priceMin,
+            'price_max' => $priceMax,
+            'subcategories' => $subcategories,
             'warranty_days' => $validated['warranty_days'],
             'stock' => $validated['category'] === 'sparepart' ? ($validated['stock'] ?? 0) : null,
             'stamp_reward' => $validated['stamp_reward'] ?? 1,
@@ -180,5 +194,28 @@ class CatalogController extends Controller
         }
 
         return count($normalized) > 0 ? $normalized : null;
+    }
+
+    /**
+     * Hitung price_min dan price_max otomatis dari subkategori jika tersedia.
+     */
+    private function resolvePriceRange(mixed $rawMin, mixed $rawMax, ?array $subcategories): array
+    {
+        if (!empty($subcategories)) {
+            $prices = collect($subcategories)
+                ->filter(fn ($sub) => empty($sub['is_custom_price']) && !is_null($sub['price']))
+                ->pluck('price')
+                ->map(fn ($p) => (float) $p);
+
+            if ($prices->isNotEmpty()) {
+                $min = $prices->min();
+                $max = $prices->max();
+                return [$min, $max > $min ? $max : null];
+            }
+
+            return [0, null];
+        }
+
+        return [(float) ($rawMin ?? 0), !is_null($rawMax) && $rawMax !== '' ? (float) $rawMax : null];
     }
 }

@@ -7,7 +7,20 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1120]">Dashboard Admin</h1>
             <p class="text-xs sm:text-sm text-[#64748B] mt-1">Ringkasan operasional lab servis, katalog sparepart, dan loyalti member.</p>
         </div>
-        <div class="flex items-center gap-3 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+            <!-- Toggle Layanan Antar Jemput -->
+            <form action="{{ route('admin.settings.toggle-pickup') }}" method="POST"
+                  class="inline-flex items-center gap-2.5 bg-white border border-slate-200/80 rounded-full px-3.5 py-1.5 shadow-xs">
+                @csrf
+                <span class="text-xs font-semibold text-slate-700">Layanan Antar Jemput</span>
+                <input type="hidden" name="enabled" value="{{ $pickupServiceEnabled ? '0' : '1' }}">
+                <button type="submit"
+                        aria-label="Toggle Layanan Antar Jemput"
+                        class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out {{ $pickupServiceEnabled ? 'bg-[#10B981]' : 'bg-slate-300' }}">
+                    <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out {{ $pickupServiceEnabled ? 'translate-x-4' : 'translate-x-0' }}"></span>
+                </button>
+            </form>
+
             <!-- Tombol Notifikasi Booking -->
             <div class="relative" id="admin-notif-wrapper">
                 <button type="button" onclick="toggleAdminNotif()"
@@ -21,8 +34,8 @@
                     @endif
                 </button>
 
-                <!-- Dropdown Notifikasi -->
-                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2.5 w-80 rounded-2xl bg-white border border-slate-200/90 shadow-xl z-40 overflow-hidden">
+                <!-- Dropdown Notifikasi (Responsif Mobile & Desktop) -->
+                <div id="admin-notif-dropdown" class="hidden fixed inset-x-4 top-36 sm:inset-auto sm:absolute sm:right-0 sm:mt-2.5 sm:w-80 rounded-2xl bg-white border border-slate-200/90 shadow-xl z-40 overflow-hidden">
                     <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                         <span class="text-xs font-bold text-[#0A1120]">Booking Masuk (Pending)</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $pendingBookingCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500' }}">

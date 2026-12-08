@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\CatalogItem;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -62,6 +65,7 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
         $pendingBookingCount = Booking::where('status', 'pending')->count();
+        $pickupServiceEnabled = SiteSetting::getBool('pickup_service_enabled', true);
 
         $todayFormatted = Carbon::now()->translatedFormat('l, d F Y');
 
@@ -76,7 +80,17 @@ class DashboardController extends Controller
             'recentCatalogItems',
             'pendingNotifications',
             'pendingBookingCount',
+            'pickupServiceEnabled',
             'todayFormatted'
         ));
+    }
+
+    public function togglePickupService(Request $request): RedirectResponse
+    {
+        $enabled = $request->boolean('enabled');
+        SiteSetting::setValue('pickup_service_enabled', $enabled ? '1' : '0');
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', $enabled ? 'Layanan Antar Jemput berhasil diaktifkan.' : 'Layanan Antar Jemput berhasil dinonaktifkan.');
     }
 }

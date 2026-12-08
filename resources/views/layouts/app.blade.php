@@ -22,10 +22,18 @@
     <!-- FLOATING PILL NAVBAR -->
     <header id="main-header" class="sticky top-0 z-50 py-3.5 px-4 sm:px-6 lg:px-8 transition-all duration-300 border-b border-transparent">
         <div class="max-w-6xl mx-auto flex items-center justify-between">
-            <!-- Brand Logo -->
-            <a href="{{ route('home') }}" class="group flex items-center text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 transition-opacity hover:opacity-90">
-                <span>fafakomputer</span><span class="text-blue-600 transition-transform group-hover:scale-125 inline-block">.</span>
-            </a>
+            <!-- Left: Mobile Hamburger + Brand Logo -->
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="mobile-nav-btn" onclick="toggleMobileNav()" aria-label="Buka Menu"
+                        class="md:hidden p-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 shadow-xs cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <a href="{{ route('home') }}" class="group flex items-center text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 transition-opacity hover:opacity-90">
+                    <span>fafakomputer</span><span class="text-blue-600 transition-transform group-hover:scale-125 inline-block">.</span>
+                </a>
+            </div>
 
             <!-- Center Pill Navigation Container -->
             <nav class="hidden md:flex items-center gap-7 bg-white border border-slate-200/80 px-7 py-2.5 rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
@@ -96,6 +104,24 @@
                 @endauth
             </div>
         </div>
+
+        <!-- Mobile Navigation Dropdown -->
+        <div id="mobile-nav-menu" class="hidden md:hidden mt-3 max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200/90 shadow-xl p-3 space-y-1">
+            <button type="button"
+                    onclick="toggleMobileNav(); if (typeof openRepairModal === 'function') { openRepairModal(); } else { window.location.href = '{{ route('home', ['open_repair' => 1]) }}'; }"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors cursor-pointer">
+                Diagnostik
+            </button>
+            <a href="{{ route('home') }}#loyalty" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                Loyalty 5x
+            </a>
+            <a href="{{ route('home') }}#katalog" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                Katalog
+            </a>
+            <a href="{{ route('tracking.index') }}" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('tracking.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
+                Tracking
+            </a>
+        </div>
     </header>
 
     <!-- MAIN PAGE CONTENT -->
@@ -137,6 +163,13 @@
             window.addEventListener('scroll', updateNavbar, { passive: true });
             updateNavbar();
         })();
+
+        function toggleMobileNav() {
+            const menu = document.getElementById('mobile-nav-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
 
         function toggleUserMenu() {
             const dropdown = document.getElementById('user-menu-dropdown');

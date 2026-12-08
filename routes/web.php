@@ -36,6 +36,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.alt');
+        Route::post('/settings/toggle-pickup', [DashboardController::class, 'togglePickupService'])->name('settings.toggle-pickup');
 
         // Layanan Treatment & Katalog Barang
         Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');

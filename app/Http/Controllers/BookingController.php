@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\CatalogItem;
+use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,12 @@ class BookingController extends Controller
         ], [
             'pickup_address.required_if' => 'Alamat penjemputan wajib diisi jika memilih Kurir fafakomputer.',
         ]);
+
+        if ($validated['delivery_method'] === 'pickup_courier' && !SiteSetting::getBool('pickup_service_enabled', true)) {
+            throw ValidationException::withMessages([
+                'delivery_method' => 'Layanan antar-jemput Kurir fafakomputer sedang tidak aktif. Silakan pilih Kirim Mandiri.',
+            ]);
+        }
 
         $booking = DB::transaction(function () use ($validated) {
             $slotTaken = Booking::whereDate('scheduled_date', $validated['scheduled_date'])

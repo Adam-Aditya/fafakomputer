@@ -750,4 +750,44 @@ class AdminPanelTest extends TestCase
             ->assertSee('125.000')
             ->assertDontSee('Menunggu Unit');
     }
+
+    public function test_admin_can_toggle_pickup_service_and_create_treatment_with_subcategories_without_price_min(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        // Create treatment item with subcategories and NO price_min
+        $this->actingAs($admin)->post(route('admin.catalog.store'), [
+            'category' => 'service',
+            'name' => 'Treatment Subkategori Auto Harga',
+            'description' => 'Harga otomatis dari subkategori',
+            'warranty_days' => 7,
+            'is_active' => 1,
+            'subcategories' => [
+                ['name' => 'Paket Hemat', 'price' => 50000, 'is_custom_price' => 0],
+                ['name' => 'Paket Pro', 'price' => 85000, 'is_custom_price' => 0],
+            ],
+        ])->assertRedirect(route('admin.catalog.index'));
+
+        $this->assertDatabaseHas('catalog_items', [
+            'name' => 'Treatment Subkategori Auto Harga',
+            'price_min' => 50000,
+            'price_max' => 85000,
+        ]);
+
+        // Disable pickup service via Admin Dashboard toggle
+        $this->actingAs($admin)->post(route('admin.settings.toggle-pickup'), [
+            'enabled' => 0,
+        ])->assertRedirect(route('admin.dashboard'));
+
+        // Homepage hides Kurir fafakomputer option and shows Nonaktif
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Nonaktif')
+            ->assertDontSee('value="pickup_courier"', false);
+
+        // Mobile hamburger menu button exists on homepage
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="mobile-nav-btn"', false);
+    }
 }

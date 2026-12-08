@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CatalogItem;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -17,7 +18,9 @@ class HomeController extends Controller
             ->where('category', 'service')
             ->get();
 
-        return view('pages.landing', compact('catalogItems'));
+        $pickupServiceEnabled = SiteSetting::getBool('pickup_service_enabled', true);
+
+        return view('pages.landing', compact('catalogItems', 'pickupServiceEnabled'));
     }
 }
 
