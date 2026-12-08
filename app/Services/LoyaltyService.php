@@ -15,13 +15,43 @@ class LoyaltyService
      */
     public function awardStampForCompletedBooking(Booking $booking): void
     {
-        if (is_null($booking->user_id) || $booking->is_using_free_voucher) {
+        if (is_null($booking->user_id)) {
             return;
         }
 
         // Stamp loyalty hanya diberikan untuk permintaan servis, bukan pembelian produk katalog
         $orderType = $booking->initial_condition_notes['order_type'] ?? null;
         if (in_array($orderType, ['catalog_purchase', 'digital_product'], true)) {
+            return;
+        }
+
+        // Jika booking menggunakan klaim Voucher Gratis Deep Clean, kurangi 1 voucher saat selesai
+        if ($booking->is_using_free_voucher) {
+            DB::transaction(function () use ($booking) {
+                $alreadyUsed = LoyaltyLog::where('booking_id', $booking->id)
+                    ->where('type', 'voucher_used')
+                    ->exists();
+
+                if ($alreadyUsed) {
+                    return;
+                }
+
+                /** @var User|null $user */
+                $user = User::lockForUpdate()->find($booking->user_id);
+                if ($user && $user->free_service_voucher > 0) {
+                    $user->free_service_voucher -= 1;
+                    $user->save();
+
+                    LoyaltyLog::create([
+                        'user_id' => $user->id,
+                        'booking_id' => $booking->id,
+                        'type' => 'voucher_used',
+                        'stamps_delta' => 0,
+                        'description' => "Klaim 1 Voucher Gratis Deep Clean pada tiket {$booking->ticket_code}",
+                    ]);
+                }
+            });
+
             return;
         }
 

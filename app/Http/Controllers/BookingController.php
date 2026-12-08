@@ -129,12 +129,16 @@ class BookingController extends Controller
             }
 
             $useFreeVoucher = false;
-            if ($request->boolean('use_free_voucher') && auth()->check()) {
+            if (
+                $request->boolean('use_free_voucher')
+                && auth()->check()
+                && $catalogItem
+                && str_contains(strtolower($catalogItem->name), 'deep clean')
+            ) {
                 /** @var \App\Models\User|null $member */
-                $member = \App\Models\User::lockForUpdate()->find(auth()->id());
+                $member = \App\Models\User::find(auth()->id());
                 if ($member && $member->free_service_voucher > 0) {
                     $useFreeVoucher = true;
-                    $member->decrement('free_service_voucher');
                     $totalPrice = 0;
                 }
             }

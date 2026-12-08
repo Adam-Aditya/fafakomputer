@@ -790,4 +790,67 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('id="mobile-nav-btn"', false);
     }
+
+    public function test_member_can_claim_free_deep_clean_voucher_and_decrement_on_admin_completion(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $member = User::factory()->create([
+            'role' => 'customer',
+            'service_stamp_count' => 0,
+            'free_service_voucher' => 1,
+        ]);
+
+        $deepClean = CatalogItem::create([
+            'category' => 'service',
+            'name' => 'Deep Clean',
+            'slug' => 'deep-clean',
+            'description' => 'Pembersihan laptop menyeluruh',
+            'price_min' => 75000,
+            'warranty_days' => 7,
+            'is_active' => true,
+        ]);
+
+        // Member sees checkbox on landing page
+        $this->actingAs($member)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('Klaim Voucher Gratis Deep Clean');
+
+        // Member submits Deep Clean booking using free voucher
+        $this->actingAs($member)->post(route('booking.store'), [
+            'customer_name' => $member->name,
+            'customer_wa' => '081277776666',
+            'laptop_brand_series' => 'ASUS Zenbook',
+            'catalog_item_id' => $deepClean->id,
+            'use_free_voucher' => 1,
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '16:00 - 19:00',
+            'physical_condition' => 'Mulus',
+            'screen_condition' => 'Normal',
+            'power_status' => 'Menyala Normal',
+        ])->assertRedirect(route('home'));
+
+        $booking = Booking::where('user_id', $member->id)->latest()->firstOrFail();
+        $this->assertTrue($booking->is_using_free_voucher);
+        $this->assertEquals(0, (float) $booking->total_price);
+
+        // Voucher is NOT decremented yet while status is pending
+        $member->refresh();
+        $this->assertEquals(1, $member->free_service_voucher);
+
+        // Admin marks booking as completed -> voucher decrements by 1
+        $this->actingAs($admin)->put(route('admin.bookings.update', $booking), [
+            'status' => 'completed',
+        ])->assertRedirect(route('admin.bookings.index'));
+
+        $member->refresh();
+        $this->assertEquals(0, $member->free_service_voucher);
+        $this->assertEquals(0, $member->service_stamp_count);
+        $this->assertDatabaseHas('loyalty_logs', [
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
+            'type' => 'voucher_used',
+        ]);
+    }
 }
