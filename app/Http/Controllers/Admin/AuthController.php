@@ -38,6 +38,23 @@ class AuthController extends Controller
             $loginValue = strtolower($loginValue);
         }
 
+        // Pastikan akun admin default tersedia jika database baru (mis. Supabase) belum di-seed
+        if ($loginField === 'username' && $loginValue === 'admin' && !User::where('username', 'admin')->exists()) {
+            User::updateOrCreate(
+                ['email' => 'admin@fafakomputer.com'],
+                [
+                    'name' => 'Fafa Admin Master',
+                    'username' => 'admin',
+                    'phone_wa' => '081234567890',
+                    'password' => Hash::make('password'),
+                    'role' => 'admin',
+                    'service_stamp_count' => 5,
+                    'free_service_voucher' => 1,
+                    'member_tier' => 'Workstation',
+                ]
+            );
+        }
+
         if (Auth::attempt([$loginField => $loginValue, 'password' => $validated['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
 

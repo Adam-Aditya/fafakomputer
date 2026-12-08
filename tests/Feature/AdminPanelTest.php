@@ -690,4 +690,17 @@ class AdminPanelTest extends TestCase
             'customer_wa' => '081233334444',
         ])->assertSessionHasErrors('voucher_code');
     }
+
+    public function test_default_admin_can_login_with_username_admin_and_password_password(): void
+    {
+        $response = $this->post(route('login.submit'), [
+            'login' => 'admin',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+        $this->assertEquals('admin', auth()->user()->username);
+        $this->assertEquals('admin', auth()->user()->role);
+    }
 }
