@@ -703,4 +703,37 @@ class AdminPanelTest extends TestCase
         $this->assertEquals('admin', auth()->user()->username);
         $this->assertEquals('admin', auth()->user()->role);
     }
+
+    public function test_completed_booking_hides_update_button_in_admin_and_shows_label_only_in_tracking(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $booking = Booking::create([
+            'ticket_code' => 'FK-202612-999',
+            'customer_name' => 'Selesai Test',
+            'customer_wa' => '081288889999',
+            'laptop_brand_series' => 'ASUS Vivobook',
+            'issue_complaint' => 'Overheat',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'status' => 'completed',
+            'total_price' => 75000,
+        ]);
+
+        // Admin bookings table hides Update Progres button for completed booking
+        $this->actingAs($admin)
+            ->get(route('admin.bookings.index'))
+            ->assertOk()
+            ->assertSee('FK-202612-999')
+            ->assertDontSee("onclick='openBookingModal(", false);
+
+        // Tracking page hides 6-step stepper and shows Selesai badge
+        $this->get(route('tracking.index', [
+            'ticket_code' => 'FK-202612-999',
+            'customer_wa' => '081288889999',
+        ]))
+            ->assertOk()
+            ->assertSee('Selesai')
+            ->assertDontSee('Menunggu Unit');
+    }
 }

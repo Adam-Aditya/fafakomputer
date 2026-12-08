@@ -1,6 +1,7 @@
 @php
     $currentStepIndex = array_search($booking->status, $stepKeys, true);
     $isCancelled = $booking->status === 'cancelled';
+    $isCompleted = $booking->status === 'completed';
     $images = $booking->images_before_after ?? [];
     $itemNames = $booking->bookingItems->pluck('item_name_snapshot')->implode(', ');
 @endphp
@@ -34,8 +35,8 @@
         </div>
     </div>
 
-    <!-- Progress Stepper -->
-    @if (!$isCancelled)
+    <!-- Progress Stepper (Hanya tampil saat progres masih berjalan) -->
+    @if (!$isCancelled && !$isCompleted)
         <div class="py-6 border-b border-slate-100">
             <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 @foreach ($steps as $key => $label)

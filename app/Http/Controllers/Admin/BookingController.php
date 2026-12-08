@@ -27,6 +27,11 @@ class BookingController extends Controller
 
     public function update(Request $request, Booking $booking): RedirectResponse
     {
+        if (in_array($booking->status, ['completed', 'cancelled'], true)) {
+            return redirect()->route('admin.bookings.index')
+                ->withErrors(['status' => "Booking {$booking->ticket_code} sudah selesai/dibatalkan dan tidak dapat diubah lagi."]);
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'in:pending,picked_up,diagnosing,in_progress,testing_qc,completed,cancelled'],
             'temp_before_celsius' => ['nullable', 'numeric', 'min:0', 'max:150'],

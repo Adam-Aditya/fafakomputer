@@ -34,7 +34,7 @@
                                 'diagnosing' => ['3. Diagnostik', 'bg-indigo-50 text-indigo-700'],
                                 'in_progress' => ['4. Pengerjaan', 'bg-amber-50 text-amber-700'],
                                 'testing_qc' => ['5. Testing & QC', 'bg-purple-50 text-purple-700'],
-                                'completed' => ['6. Selesai', 'bg-emerald-50 text-[#10B981]'],
+                                'completed' => ['Selesai', 'bg-emerald-50 text-[#10B981]'],
                                 'cancelled' => ['Dibatalkan', 'bg-rose-50 text-rose-600'],
                             ];
                             [$statusLabel, $statusClass] = $statusMap[$booking->status] ?? [$booking->status, 'bg-slate-100 text-slate-700'];
@@ -80,11 +80,17 @@
                                 {{ $booking->created_at?->locale('id')->translatedFormat('d M Y') }}
                             </td>
                             <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                                <button type="button"
-                                        onclick='openBookingModal(@json($booking))'
-                                        class="px-3.5 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer">
-                                    Update Progres
-                                </button>
+                                @if (in_array($booking->status, ['completed', 'cancelled'], true))
+                                    <span class="text-xs font-semibold {{ $booking->status === 'completed' ? 'text-[#10B981]' : 'text-rose-500' }}">
+                                        {{ $booking->status === 'completed' ? 'Selesai' : 'Dibatalkan' }}
+                                    </span>
+                                @else
+                                    <button type="button"
+                                            onclick='openBookingModal(@json($booking))'
+                                            class="px-3.5 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer">
+                                        Update Progres
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -128,7 +134,7 @@
                     </div>
                     <p id="bk_complaint" class="text-slate-600 italic"></p>
                     <div id="bk_member_notice" class="hidden pt-1 text-[#10B981] font-semibold">
-                        ★ Booking Member: Mengubah status ke "Step 6: Selesai" otomatis menambah +1 Loyalty Stamp.
+                        ★ Booking Member: Mengubah status ke "Selesai" otomatis menambah +1 Loyalty Stamp.
                     </div>
                 </div>
 
@@ -141,7 +147,7 @@
                         <option value="diagnosing">Step 3: Diagnostik (diagnosing)</option>
                         <option value="in_progress">Step 4: Pengerjaan (in_progress)</option>
                         <option value="testing_qc">Step 5: Testing &amp; QC (testing_qc)</option>
-                        <option value="completed">Step 6: Selesai (completed)</option>
+                        <option value="completed">Selesai (completed)</option>
                         <option value="cancelled">Dibatalkan (cancelled)</option>
                     </select>
                 </div>
@@ -182,11 +188,34 @@
                     <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                         Batal
                     </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm cursor-pointer">
+                    <button type="button" onclick="handleSaveProgress()" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm cursor-pointer">
                         Simpan Progres
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Selesai / Dibatalkan -->
+    <div id="confirmProgressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-sm overflow-hidden p-6 text-center space-y-4">
+            <div id="cp_icon_box" class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <div>
+                <h4 id="cp_title" class="text-base font-extrabold text-[#0A1120]">Konfirmasi Perubahan</h4>
+                <p id="cp_message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmProgressModal()" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="cp_confirm_btn" onclick="submitBookingForm()" class="py-2.5 px-4 rounded-xl text-white text-xs font-bold shadow-sm cursor-pointer">
+                    Ya, Lanjutkan
+                </button>
+            </div>
         </div>
     </div>
 @endsection
@@ -233,6 +262,48 @@
     function closeBookingModal() {
         bookingModal.classList.add('hidden');
         bookingModal.classList.remove('flex');
+    }
+
+    function handleSaveProgress() {
+        const status = document.getElementById('bk_status').value;
+        if (status !== 'completed' && status !== 'cancelled') {
+            bookingForm.submit();
+            return;
+        }
+
+        const confirmModal = document.getElementById('confirmProgressModal');
+        const iconBox = document.getElementById('cp_icon_box');
+        const title = document.getElementById('cp_title');
+        const message = document.getElementById('cp_message');
+        const confirmBtn = document.getElementById('cp_confirm_btn');
+
+        if (status === 'completed') {
+            iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-emerald-50 text-[#10B981]';
+            title.textContent = 'Selesaikan Progres Servis?';
+            message.textContent = 'Apakah Anda yakin ingin menyelesaikan progres ini? Setelah diselesaikan, tombol Update Progres tidak akan muncul lagi.';
+            confirmBtn.className = 'py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold shadow-sm cursor-pointer';
+            confirmBtn.textContent = 'Ya, Selesaikan';
+        } else {
+            iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-rose-50 text-rose-600';
+            title.textContent = 'Batalkan Progres Servis?';
+            message.textContent = 'Apakah Anda yakin ingin membatalkan progres ini? Setelah dibatalkan, tombol Update Progres tidak akan muncul lagi.';
+            confirmBtn.className = 'py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm cursor-pointer';
+            confirmBtn.textContent = 'Ya, Batalkan';
+        }
+
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+    }
+
+    function closeConfirmProgressModal() {
+        const confirmModal = document.getElementById('confirmProgressModal');
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+    }
+
+    function submitBookingForm() {
+        closeConfirmProgressModal();
+        bookingForm.submit();
     }
 </script>
 @endpush
