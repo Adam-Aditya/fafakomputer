@@ -704,28 +704,41 @@ class AdminPanelTest extends TestCase
         $this->assertEquals('admin', auth()->user()->role);
     }
 
-    public function test_completed_booking_hides_update_button_in_admin_and_shows_label_only_in_tracking(): void
+    public function test_admin_can_always_edit_booking_and_update_total_price_for_custom_service(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $booking = Booking::create([
             'ticket_code' => 'FK-202612-999',
-            'customer_name' => 'Selesai Test',
+            'customer_name' => 'Custom Harga',
             'customer_wa' => '081288889999',
             'laptop_brand_series' => 'ASUS Vivobook',
-            'issue_complaint' => 'Overheat',
+            'issue_complaint' => 'Request pasta tertentu',
             'delivery_method' => 'drop_off_delivery',
             'scheduled_date' => now()->toDateString(),
             'scheduled_time_slot' => '09:00 - 12:00',
             'status' => 'completed',
-            'total_price' => 75000,
+            'total_price' => 0,
         ]);
 
-        // Admin bookings table hides Update Progres button for completed booking
+        // Admin bookings table keeps Update Progres button available
         $this->actingAs($admin)
             ->get(route('admin.bookings.index'))
             ->assertOk()
             ->assertSee('FK-202612-999')
-            ->assertDontSee("onclick='openBookingModal(", false);
+            ->assertSee("onclick='openBookingModal(", false);
+
+        // Admin can edit total_price on custom-price booking
+        $this->actingAs($admin)
+            ->put(route('admin.bookings.update', $booking), [
+                'status' => 'completed',
+                'total_price' => 125000,
+            ])
+            ->assertRedirect(route('admin.bookings.index'));
+
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'total_price' => 125000,
+        ]);
 
         // Tracking page hides 6-step stepper and shows Selesai badge
         $this->get(route('tracking.index', [
@@ -734,6 +747,7 @@ class AdminPanelTest extends TestCase
         ]))
             ->assertOk()
             ->assertSee('Selesai')
+            ->assertSee('125.000')
             ->assertDontSee('Menunggu Unit');
     }
 }

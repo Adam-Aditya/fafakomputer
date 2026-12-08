@@ -80,17 +80,11 @@
                                 {{ $booking->created_at?->locale('id')->translatedFormat('d M Y') }}
                             </td>
                             <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                                @if (in_array($booking->status, ['completed', 'cancelled'], true))
-                                    <span class="text-xs font-semibold {{ $booking->status === 'completed' ? 'text-[#10B981]' : 'text-rose-500' }}">
-                                        {{ $booking->status === 'completed' ? 'Selesai' : 'Dibatalkan' }}
-                                    </span>
-                                @else
-                                    <button type="button"
-                                            onclick='openBookingModal(@json($booking))'
-                                            class="px-3.5 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer">
-                                        Update Progres
-                                    </button>
-                                @endif
+                                <button type="button"
+                                        onclick='openBookingModal(@json($booking))'
+                                        class="px-3.5 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer">
+                                    Update Progres
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -138,18 +132,30 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Progres Servis (Sesuai Tracking)</label>
-                    <select id="bk_status" name="status" required
-                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
-                        <option value="pending">Step 1: Menunggu Unit (pending)</option>
-                        <option value="picked_up">Step 2: Dijemput Kurir (picked_up)</option>
-                        <option value="diagnosing">Step 3: Diagnostik (diagnosing)</option>
-                        <option value="in_progress">Step 4: Pengerjaan (in_progress)</option>
-                        <option value="testing_qc">Step 5: Testing &amp; QC (testing_qc)</option>
-                        <option value="completed">Selesai (completed)</option>
-                        <option value="cancelled">Dibatalkan (cancelled)</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Progres Servis (Sesuai Tracking)</label>
+                        <select id="bk_status" name="status" required
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
+                            <option value="pending">Step 1: Menunggu Unit (pending)</option>
+                            <option value="picked_up">Step 2: Dijemput Kurir (picked_up)</option>
+                            <option value="diagnosing">Step 3: Diagnostik (diagnosing)</option>
+                            <option value="in_progress">Step 4: Pengerjaan (in_progress)</option>
+                            <option value="testing_qc">Step 5: Testing &amp; QC (testing_qc)</option>
+                            <option value="completed">Selesai (completed)</option>
+                            <option value="cancelled">Dibatalkan (cancelled)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label for="bk_total_price" class="block text-xs font-semibold text-slate-700">Total Harga (Rp)</label>
+                            <span id="bk_custom_price_badge" class="hidden px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">
+                                Tergantung Harga
+                            </span>
+                        </div>
+                        <input type="number" id="bk_total_price" name="total_price" min="0" step="1000" placeholder="Contoh: 125000"
+                               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-[#0A1120] focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -231,6 +237,12 @@
         document.getElementById('bk_laptop').textContent = booking.laptop_brand_series;
         document.getElementById('bk_complaint').textContent = `"${booking.issue_complaint}"`;
         document.getElementById('bk_status').value = booking.status;
+        const priceVal = parseInt(booking.total_price || 0, 10);
+        document.getElementById('bk_total_price').value = priceVal;
+        const customPriceBadge = document.getElementById('bk_custom_price_badge');
+        if (customPriceBadge) {
+            customPriceBadge.classList.toggle('hidden', priceVal > 0);
+        }
         document.getElementById('bk_temp_before').value = booking.temp_before_celsius ?? '';
         document.getElementById('bk_temp_after').value = booking.temp_after_celsius ?? '';
 
@@ -280,13 +292,13 @@
         if (status === 'completed') {
             iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-emerald-50 text-[#10B981]';
             title.textContent = 'Selesaikan Progres Servis?';
-            message.textContent = 'Apakah Anda yakin ingin menyelesaikan progres ini? Setelah diselesaikan, tombol Update Progres tidak akan muncul lagi.';
+            message.textContent = 'Apakah Anda yakin ingin menyelesaikan progres servis ini?';
             confirmBtn.className = 'py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold shadow-sm cursor-pointer';
             confirmBtn.textContent = 'Ya, Selesaikan';
         } else {
             iconBox.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-rose-50 text-rose-600';
             title.textContent = 'Batalkan Progres Servis?';
-            message.textContent = 'Apakah Anda yakin ingin membatalkan progres ini? Setelah dibatalkan, tombol Update Progres tidak akan muncul lagi.';
+            message.textContent = 'Apakah Anda yakin ingin membatalkan progres servis ini?';
             confirmBtn.className = 'py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm cursor-pointer';
             confirmBtn.textContent = 'Ya, Batalkan';
         }

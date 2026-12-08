@@ -27,13 +27,9 @@ class BookingController extends Controller
 
     public function update(Request $request, Booking $booking): RedirectResponse
     {
-        if (in_array($booking->status, ['completed', 'cancelled'], true)) {
-            return redirect()->route('admin.bookings.index')
-                ->withErrors(['status' => "Booking {$booking->ticket_code} sudah selesai/dibatalkan dan tidak dapat diubah lagi."]);
-        }
-
         $validated = $request->validate([
             'status' => ['required', 'in:pending,picked_up,diagnosing,in_progress,testing_qc,completed,cancelled'],
+            'total_price' => ['nullable', 'numeric', 'min:0'],
             'temp_before_celsius' => ['nullable', 'numeric', 'min:0', 'max:150'],
             'temp_after_celsius' => ['nullable', 'numeric', 'min:0', 'max:150'],
             'photo_before' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
@@ -66,13 +62,22 @@ class BookingController extends Controller
             $finalTempDrop = "{$tempBefore}°C -> {$tempAfter}°C ({$diffFormatted})";
         }
 
+        $totalPrice = $request->filled('total_price')
+            ? (float) $validated['total_price']
+            : (float) $booking->total_price;
+
         $booking->update([
             'status' => $validated['status'],
+            'total_price' => $totalPrice,
             'temp_before_celsius' => $tempBefore,
             'temp_after_celsius' => $tempAfter,
             'final_temp_drop' => $finalTempDrop,
             'images_before_after' => $images,
         ]);
+
+        if ($request->filled('total_price') && $booking->bookingItems()->count() === 1) {
+            $booking->bookingItems()->update(['agreed_price' => $totalPrice]);
+        }
 
         // Trigger otomatis LoyaltyService saat status menjadi completed & milik Member
         if ($validated['status'] === 'completed' && !is_null($booking->user_id)) {
