@@ -16,7 +16,10 @@ class BookingController extends Controller
 {
     public function bookedSlots(Request $request): JsonResponse
     {
-        $date = $request->query('date', now()->toDateString());
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $date = $validated['date'] ?? now()->toDateString();
 
         $bookedSlots = Booking::whereDate('scheduled_date', $date)
             ->where('status', '!=', 'cancelled')

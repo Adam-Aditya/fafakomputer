@@ -386,8 +386,10 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pengambilan <span class="text-rose-500">*</span></label>
                         <select id="co_delivery_method" name="delivery_method" onchange="toggleCatalogDelivery()" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
-                            <option value="pickup_courier">Kurir fafakomputer</option>
-                            <option value="drop_off_delivery">Kirim Mandiri / Ambil di Lokasi</option>
+                            @if ($pickupServiceEnabled ?? true)
+                                <option value="pickup_courier">Kurir fafakomputer</option>
+                            @endif
+                            <option value="drop_off_delivery" @selected(! ($pickupServiceEnabled ?? true))>Kirim Mandiri / Ambil di Lokasi</option>
                         </select>
                     </div>
                     <div>

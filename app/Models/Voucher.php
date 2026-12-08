@@ -41,7 +41,7 @@ class Voucher extends Model
             return 'Voucher sedang tidak aktif.';
         }
 
-        if ($this->expires_at && $this->expires_at->isPast()) {
+        if ($this->expires_at && $this->expires_at->copy()->endOfDay()->isPast()) {
             return 'Voucher sudah melewati batas tanggal berlaku.';
         }
 

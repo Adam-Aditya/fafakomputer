@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\CatalogItem;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Voucher;
 use Illuminate\Http\JsonResponse;
@@ -52,7 +53,10 @@ class CatalogController extends Controller
         $totalPhysical = CatalogItem::where('is_active', true)->where('category', 'sparepart')->where('product_type', 'physical')->count();
         $totalDigital = CatalogItem::where('is_active', true)->where('category', 'sparepart')->where('product_type', 'digital')->count();
 
+        $pickupServiceEnabled = SiteSetting::getBool('pickup_service_enabled', true);
+
         return view('pages.catalog', compact(
+            'pickupServiceEnabled',
             'items',
             'totalPhysical',
             'totalDigital',
@@ -110,7 +114,16 @@ class CatalogController extends Controller
 
     public function order(Request $request): RedirectResponse
     {
-        $catalogItem = CatalogItem::findOrFail($request->input('catalog_item_id'));
+        $request->validate([
+            'catalog_item_id' => ['required', 'integer', 'exists:catalog_items,id'],
+        ]);
+
+        $catalogItem = CatalogItem::where('is_active', true)->find($request->integer('catalog_item_id'));
+        if (!$catalogItem) {
+            throw ValidationException::withMessages([
+                'catalog_item_id' => 'Produk ini sudah tidak tersedia.',
+            ]);
+        }
         $isDigital = ($catalogItem->product_type ?? 'physical') === 'digital';
 
         $rules = [
@@ -144,6 +157,12 @@ class CatalogController extends Controller
             'pickup_address.required_if' => 'Alamat penjemputan/pengantaran wajib diisi jika memilih Kurir fafakomputer.',
         ]);
 
+        if (!$isDigital && $validated['delivery_method'] === 'pickup_courier' && !SiteSetting::getBool('pickup_service_enabled', true)) {
+            throw ValidationException::withMessages([
+                'delivery_method' => 'Layanan antar-jemput Kurir fafakomputer sedang tidak aktif. Silakan pilih Kirim Mandiri / Ambil di Lokasi.',
+            ]);
+        }
+
         $booking = DB::transaction(function () use ($validated, $request, $isDigital) {
             /** @var CatalogItem $item */
             $item = CatalogItem::lockForUpdate()->findOrFail($validated['catalog_item_id']);
@@ -168,6 +187,18 @@ class CatalogController extends Controller
             $installFee = (!$isDigital && $installOption === 'with_installation') ? 50000 : 0;
             $subtotal = ($unitPrice * $qty) + $installFee;
 
+            $useFreeVoucher = false;
+            if (!$isDigital && $request->boolean('use_free_voucher') && auth()->check()) {
+                /** @var User|null $user */
+                $user = User::lockForUpdate()->find(auth()->id());
+                if ($user && $user->free_service_voucher > 0) {
+                    $useFreeVoucher = true;
+                    $user->decrement('free_service_voucher');
+                    $installFee = 0;
+                    $subtotal = $unitPrice * $qty;
+                }
+            }
+
             $discount = 0;
             $voucherCode = strtoupper(trim((string) ($validated['voucher_code'] ?? '')));
             if ($voucherCode !== '') {
@@ -187,18 +218,6 @@ class CatalogController extends Controller
                     $discount = 50000;
                 } else {
                     throw ValidationException::withMessages(['voucher_code' => 'Kode voucher tidak valid.']);
-                }
-            }
-
-            $useFreeVoucher = false;
-            if (!$isDigital && $request->boolean('use_free_voucher') && auth()->check()) {
-                /** @var User|null $user */
-                $user = User::lockForUpdate()->find(auth()->id());
-                if ($user && $user->free_service_voucher > 0) {
-                    $useFreeVoucher = true;
-                    $user->decrement('free_service_voucher');
-                    $installFee = 0;
-                    $subtotal = $unitPrice * $qty;
                 }
             }
 
