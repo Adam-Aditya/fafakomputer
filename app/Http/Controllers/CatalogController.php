@@ -134,6 +134,7 @@ class CatalogController extends Controller
             'use_free_voucher' => ['nullable', 'boolean'],
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_wa' => ['required', 'string', 'max:25'],
+            'payment_method' => ['nullable', 'in:transfer_qris,cod_courier,pay_at_workshop'],
             'customer_notes' => ['nullable', 'string', 'max:2000'],
         ];
 
@@ -237,10 +238,18 @@ class CatalogController extends Controller
                 default => 'Beli Barang Saja',
             };
 
+            $paymentMethod = $isDigital ? 'transfer_qris' : ($validated['payment_method'] ?? 'transfer_qris');
+            $paymentLabel = match ($paymentMethod) {
+                'cod_courier' => 'Bayar di Tempat / COD Kurir',
+                'pay_at_workshop' => 'Bayar di Workshop',
+                default => 'Transfer Bank / QRIS (via WhatsApp)',
+            };
+
             $notes = trim((string) ($validated['customer_notes'] ?? ''));
             $issueSummary = "Order Katalog: {$qty}x {$item->name}"
                 . ($selectedSub ? " ({$selectedSub})" : '')
                 . " | {$installLabel}"
+                . " | Bayar: {$paymentLabel}"
                 . ($voucherCode !== '' ? " | Voucher: {$voucherCode}" : '')
                 . ($notes !== '' ? " | Catatan: {$notes}" : '');
 
@@ -264,6 +273,7 @@ class CatalogController extends Controller
                     'quantity' => $qty,
                     'subcategory_name' => $selectedSub,
                     'installation_option' => $installLabel,
+                    'payment_method' => $paymentLabel,
                     'voucher_code' => $voucherCode !== '' ? $voucherCode : null,
                     'discount_amount' => $discount,
                     'customer_notes' => $notes !== '' ? $notes : null,
@@ -289,29 +299,44 @@ class CatalogController extends Controller
 
         $formattedTotal = number_format($booking->total_price, 0, ',', '.');
         $productTypeLabel = $isDigital ? 'Produk Digital' : 'Produk Fisik';
+        $paymentLabel = $booking->initial_condition_notes['payment_method'] ?? 'Transfer Bank / QRIS (via WhatsApp)';
+        $discountAmount = (float) ($booking->initial_condition_notes['discount_amount'] ?? 0);
+        $voucherUsed = $booking->initial_condition_notes['voucher_code'] ?? null;
 
         $waLines = [
-            "Halo fafakomputer, saya ingin konfirmasi pembelian dari Katalog:",
-            "Kode Pembelian: {$booking->ticket_code}",
-            "Produk: {$validated['quantity']}x {$booking->bookingItems->first()?->item_name_snapshot}",
-            "Kategori: {$productTypeLabel}",
-            "Total Estimasi: Rp {$formattedTotal}",
-            "Nama: {$booking->customer_name}",
-            "No. WA: {$booking->customer_wa}",
+            "*KONFIRMASI PESANAN KATALOG - fafakomputer*",
+            "• Kode Pesanan: {$booking->ticket_code}",
+            "• Produk: {$booking->bookingItems->first()?->item_name_snapshot}",
+            "• Kategori: {$productTypeLabel}",
         ];
+
+        if ($discountAmount > 0 && $voucherUsed) {
+            $waLines[] = "• Diskon ({$voucherUsed}): -Rp " . number_format($discountAmount, 0, ',', '.');
+        }
+
+        $waLines[] = "• Total Pembayaran: Rp {$formattedTotal}";
+        $waLines[] = "• Metode Bayar: {$paymentLabel}";
+        $waLines[] = "• Nama: {$booking->customer_name}";
+        $waLines[] = "• No. WA: {$booking->customer_wa}";
 
         if (!$isDigital) {
             $deliveryLabel = $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri / Ambil di Lokasi';
-            $waLines[] = "Laptop: {$booking->laptop_brand_series}";
-            $waLines[] = "Pengambilan: {$deliveryLabel} ({$booking->scheduled_date?->format('d/m/Y')} {$booking->scheduled_time_slot})";
+            $waLines[] = "• Laptop: {$booking->laptop_brand_series}";
+            $waLines[] = "• Pengambilan: {$deliveryLabel} ({$booking->scheduled_date?->format('d/m/Y')} {$booking->scheduled_time_slot})";
             if ($booking->pickup_address) {
-                $waLines[] = "Alamat: {$booking->pickup_address}";
+                $waLines[] = "• Alamat: {$booking->pickup_address}";
             }
         }
 
         if (!empty($validated['customer_notes'])) {
-            $waLines[] = "Catatan: {$validated['customer_notes']}";
+            $waLines[] = "• Catatan: {$validated['customer_notes']}";
         }
+
+        $waLines[] = "• Cek Status: " . route('tracking.index', ['ticket_code' => $booking->ticket_code]);
+        $waLines[] = "";
+        $waLines[] = $isDigital || str_contains($paymentLabel, 'Transfer')
+            ? "Mohon informasi QRIS / nomor rekening pembayaran agar pesanan saya dapat segera diproses. Terima kasih!"
+            : "Mohon konfirmasi jadwal pesanan saya. Terima kasih!";
 
         $waUrl = 'https://wa.me/62895365035256?text=' . rawurlencode(implode("\n", $waLines));
 

@@ -3,9 +3,31 @@
 @section('content')
 
     @if (session('booking_ticket_info'))
-        @php $ticketInfo = session('booking_ticket_info'); @endphp
-        <!-- POP-UP SUKSES BOOKING: SALIN KODE BOOKING & NO. TELEPON -->
-        <div id="bookingSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 overflow-y-auto">
+        @php
+            $ticketInfo = session('booking_ticket_info');
+            $waBookingLines = [
+                'Halo admin fafakomputer, saya baru saja membuat Booking Servis:',
+                '• Kode Booking: ' . ($ticketInfo['ticket_code'] ?? '-'),
+                '• Nama: ' . ($ticketInfo['customer_name'] ?? '-'),
+                '• No. WA: ' . ($ticketInfo['customer_wa'] ?? '-'),
+                '• Unit Laptop: ' . ($ticketInfo['laptop_brand_series'] ?? '-'),
+                '• Layanan: ' . ($ticketInfo['service_name'] ?? 'Diagnosa / Konsultasi Umum'),
+                '• Penyerahan: ' . ($ticketInfo['delivery_method'] ?? '-'),
+                '• Jadwal: ' . trim(($ticketInfo['scheduled_date'] ?? '') . ' ' . ($ticketInfo['scheduled_time_slot'] ?? '')),
+            ];
+            if (!empty($ticketInfo['pickup_address'])) {
+                $waBookingLines[] = '• Alamat Jemput: ' . $ticketInfo['pickup_address'];
+            }
+            $estPrice = (float) ($ticketInfo['total_price'] ?? 0);
+            $waBookingLines[] = '• Estimasi Biaya Awal: ' . ($estPrice > 0 ? 'Rp ' . number_format($estPrice, 0, ',', '.') : 'Menunggu diagnosa teknisi');
+            $waBookingLines[] = '• Pembayaran: Setelah diagnosa / servis selesai';
+            $waBookingLines[] = '';
+            $waBookingLines[] = 'Mohon konfirmasi jadwal dan estimasi penanganannya. Terima kasih!';
+            $waBookingUrl = 'https://wa.me/62895365035256?text=' . rawurlencode(implode("\n", $waBookingLines));
+        @endphp
+        <!-- POP-UP SUKSES BOOKING: SALIN KODE BOOKING & KONFIRMASI WHATSAPP -->
+        <div id="bookingSuccessModal" role="dialog" aria-modal="true" aria-labelledby="bookingSuccessTitle"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 overflow-y-auto">
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-md overflow-hidden my-8">
                 <!-- Header -->
                 <div class="bg-[#0A1120] px-6 py-6 text-center text-white relative overflow-hidden">
@@ -16,8 +38,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                             </svg>
                         </div>
-                        <h3 class="text-lg font-extrabold tracking-tight">Permintaan Servis Terkirim!</h3>
-                        <p class="text-xs text-slate-300 mt-1">Salin Kode Booking &amp; No. Telepon di bawah ini untuk melacak progres servis Anda di menu Tracking.</p>
+                        <h3 id="bookingSuccessTitle" class="text-lg font-extrabold tracking-tight">Permintaan Servis Terkirim!</h3>
+                        <p class="text-xs text-slate-300 mt-1">Lanjutkan konfirmasi ke WhatsApp admin agar jadwal &amp; estimasi biaya segera diproses.</p>
                     </div>
                 </div>
 
@@ -53,8 +75,18 @@
                         </button>
                     </div>
 
+                    <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-3.5 py-2.5 text-[11px] text-emerald-900 leading-relaxed">
+                        <strong>Alur Pembayaran:</strong> Tidak perlu bayar di muka. Teknisi akan mengonfirmasi estimasi biaya via WhatsApp setelah unit dicek.
+                    </div>
+
                     <!-- Action Buttons -->
-                    <div class="pt-2 space-y-2.5">
+                    <div class="pt-1 space-y-2.5">
+                        <a href="{{ $waBookingUrl }}" target="_blank" rel="noopener noreferrer"
+                           class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-sm transition-all">
+                            <span>Konfirmasi Jadwal via WhatsApp</span>
+                            <span>↗</span>
+                        </a>
+
                         <button type="button"
                                 onclick="copyFieldText('Kode Booking: {{ $ticketInfo['ticket_code'] }}\nNo. Telepon: {{ $ticketInfo['customer_wa'] }}', this, 'Salin Keduanya')"
                                 class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-bold transition-all cursor-pointer">
@@ -122,7 +154,7 @@
             <!-- Center Action Buttons -->
             <div class="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3.5">
                 <button type="button" onclick="openRepairModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1D4ED8] hover:bg-[#2563EB] text-white text-xs sm:text-sm font-semibold transition-all duration-200 hover:scale-[1.02] shadow-[0_4px_20px_rgba(29,78,216,0.35)] cursor-pointer">
-                    <span>Mulai Perbaiki Komputer Anda</span>
+                    <span>Mulai Perbaiki Laptop Anda</span>
                     <span class="text-xs">↗</span>
                 </button>
                 <a href="https://wa.me/62895365035256?text=Halo%20fafakomputer%2C%20saya%20ingin%20konsultasi%20kendala%20laptop%20saya." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-200 hover:scale-[1.02] shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
@@ -321,10 +353,17 @@
                 <!-- Bottom WA Info & Action -->
                 <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="text-slate-400 text-[11px]">Otomatis terhubung nomor WA</span>
-                    <a href="#loyalty" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1 transition-colors">
-                        <span>Klaim Gratis</span>
-                        <span class="text-[10px]">↗</span>
-                    </a>
+                    @auth
+                        <button type="button" onclick="openRepairModal()" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1 transition-colors cursor-pointer">
+                            <span>Klaim / Booking Servis</span>
+                            <span class="text-[10px]">↗</span>
+                        </button>
+                    @else
+                        <a href="{{ route('register') }}" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1 transition-colors">
+                            <span>Daftar Member</span>
+                            <span class="text-[10px]">↗</span>
+                        </a>
+                    @endauth
                 </div>
 
             </div>
@@ -444,15 +483,17 @@
     <!-- ============================================================ -->
     <!-- POP-UP MODAL: DETAIL KONDISI LAPTOP & CATATAN PELANGGAN     -->
     <!-- ============================================================ -->
-    <div id="repairModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+    <div id="repairModal" role="dialog" aria-modal="true" aria-labelledby="repairModalTitle"
+         onclick="if (event.target === this) closeRepairModal()"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
             <!-- Modal Header -->
             <div class="bg-[#0A1120] px-6 sm:px-8 py-5 flex items-center justify-between text-white">
                 <div>
-                    <h3 class="text-base sm:text-lg font-extrabold tracking-tight">Mulai Perbaiki Laptop Anda</h3>
+                    <h3 id="repairModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Mulai Perbaiki Laptop Anda</h3>
                     <p class="text-xs text-slate-400 mt-0.5">Isi detail kondisi laptop agar teknisi dapat menyiapkan penanganan yang presisi.</p>
                 </div>
-                <button type="button" onclick="closeRepairModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer transition-colors">&times;</button>
+                <button type="button" onclick="closeRepairModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer transition-colors">&times;</button>
             </div>
 
             <!-- Modal Form -->
@@ -487,19 +528,32 @@
                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Layanan</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Layanan Servis</label>
                         <select id="catalog_item_id" name="catalog_item_id" onchange="toggleSubcategoryOptions()"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
-                            <option value="">-- Pilih --</option>
+                            <option value="">-- Konsultasi / Diagnosa Umum --</option>
                             @foreach ($catalogItems as $item)
+                                @php
+                                    $hasSubs = !empty($item->subcategories);
+                                    if ($item->price_min <= 0) {
+                                        $priceLabel = 'Estimasi via Diagnosa';
+                                    } elseif ($item->price_max && $item->price_max > $item->price_min) {
+                                        $priceLabel = 'Rp ' . number_format($item->price_min, 0, ',', '.') . ' – Rp ' . number_format($item->price_max, 0, ',', '.');
+                                    } elseif ($hasSubs) {
+                                        $priceLabel = 'Jasa mulai Rp ' . number_format($item->price_min, 0, ',', '.');
+                                    } else {
+                                        $priceLabel = 'Rp ' . number_format($item->price_min, 0, ',', '.');
+                                    }
+                                @endphp
                                 <option value="{{ $item->id }}"
                                         data-name="{{ strtolower($item->name) }}"
                                         data-subcategories='@json($item->subcategories ?? [])'
                                         @selected(old('catalog_item_id') == $item->id)>
-                                    {{ $item->name }} (Rp {{ number_format($item->price_min, 0, ',', '.') }}@if($item->price_max && $item->price_max > $item->price_min) – Rp {{ number_format($item->price_max, 0, ',', '.') }}@endif)
+                                    {{ $item->name }} ({{ $priceLabel }})
                                 </option>
                             @endforeach
                         </select>
+                        <p class="mt-1 text-[11px] text-slate-500">Tarif awal jasa; biaya komponen/varian menyesuaikan pilihan di bawah atau hasil diagnosa teknisi.</p>
                     </div>
                 </div>
 
@@ -575,15 +629,15 @@
                         <label class="block text-[11px] font-semibold text-slate-700 mb-2">Kelengkapan yang Disertakan</label>
                         <div class="flex flex-wrap gap-3 text-xs text-slate-700">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="accessories[]" value="Charger Original" class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                                <input type="checkbox" name="accessories[]" value="Charger Original" onchange="syncAccessoryCheckboxes(this)" class="accessory-item-cb rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                                 <span>Charger Original</span>
                             </label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="accessories[]" value="Tas / Sleeve" class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                                <input type="checkbox" name="accessories[]" value="Tas / Sleeve" onchange="syncAccessoryCheckboxes(this)" class="accessory-item-cb rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                                 <span>Tas / Sleeve</span>
                             </label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="accessories[]" value="Unit Saja" class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                                <input type="checkbox" id="accessoryUnitOnly" name="accessories[]" value="Unit Saja" onchange="syncAccessoryCheckboxes(this)" class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                                 <span>Unit Laptop Saja</span>
                             </label>
                         </div>
@@ -679,6 +733,11 @@
                             <span class="text-xs">↗</span>
                         </a>
                     </div>
+                </div>
+
+                <!-- Info Alur Pembayaran -->
+                <div class="rounded-2xl bg-blue-50/70 border border-blue-200/80 px-4 py-3 text-[11px] text-slate-700 leading-relaxed">
+                    <strong class="text-[#0A1120]">Pembayaran via WhatsApp setelah diagnosa:</strong> Setelah mengirim permintaan ini, Anda akan mendapatkan Kode Booking (<code class="font-bold text-[#1D4ED8]">FK-...</code>) dan tombol konfirmasi ke WhatsApp admin. Pembayaran dilakukan setelah estimasi biaya disepakati.
                 </div>
 
                 <!-- Modal Footer Actions -->
@@ -892,6 +951,25 @@
                 modal.classList.add('hidden');
             }
         }
+
+        function syncAccessoryCheckboxes(changed) {
+            const unitOnly = document.getElementById('accessoryUnitOnly');
+            const itemCbs = document.querySelectorAll('.accessory-item-cb');
+            if (!unitOnly) return;
+
+            if (changed === unitOnly && unitOnly.checked) {
+                itemCbs.forEach(cb => { cb.checked = false; });
+            } else if (changed !== unitOnly && changed.checked) {
+                unitOnly.checked = false;
+            }
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeRepairModal();
+                closeBookingSuccessModal();
+            }
+        });
 
         async function copyFieldText(text, btn, defaultLabel = 'Salin') {
             try {

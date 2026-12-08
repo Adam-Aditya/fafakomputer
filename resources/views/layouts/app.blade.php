@@ -45,7 +45,7 @@
                 <a href="{{ route('home') }}#loyalty" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                     Loyalty 5x
                 </a>
-                <a href="{{ route('home') }}#katalog" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                <a href="{{ route('catalog.index') }}" class="text-xs sm:text-sm font-medium {{ request()->routeIs('catalog.index') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }} transition-colors">
                     Katalog
                 </a>
                 <a href="{{ route('tracking.index') }}" class="text-xs sm:text-sm font-medium {{ request()->routeIs('tracking.index') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }} transition-colors">
@@ -115,7 +115,7 @@
             <a href="{{ route('home') }}#loyalty" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
                 Loyalty 5x
             </a>
-            <a href="{{ route('home') }}#katalog" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+            <a href="{{ route('catalog.index') }}" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('catalog.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
                 Katalog
             </a>
             <a href="{{ route('tracking.index') }}" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('tracking.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
@@ -134,15 +134,90 @@
     <footer class="border-t border-slate-200/80 mt-16 py-8 text-xs text-slate-500">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
-                © 2025 fafakomputer. Seluruh Hak Cipta Dilindungi. Presisi & Transparansi Servis.
+                © {{ date('Y') }} fafakomputer. Seluruh Hak Cipta Dilindungi. Presisi &amp; Transparansi Servis.
             </div>
             <div class="flex flex-wrap items-center gap-6">
-                <a href="#garansi" class="hover:text-slate-800 transition-colors">Syarat & Ketentuan Garansi</a>
+                <button type="button" onclick="openGlobalInfoModal('warrantyModal')" class="hover:text-slate-800 transition-colors cursor-pointer">
+                    Syarat &amp; Ketentuan Garansi
+                </button>
                 <a href="{{ route('tracking.index') }}" class="hover:text-slate-800 transition-colors">Cek Status Tiket Servis</a>
-                <a href="#lokasi" class="hover:text-slate-800 transition-colors">Lokasi Workshop</a>
+                <button type="button" onclick="openGlobalInfoModal('workshopModal')" class="hover:text-slate-800 transition-colors cursor-pointer">
+                    Lokasi Workshop
+                </button>
             </div>
         </div>
     </footer>
+
+    <!-- MODAL: SYARAT & KETENTUAN GARANSI -->
+    <div id="warrantyModal" role="dialog" aria-modal="true" aria-labelledby="warrantyModalTitle"
+         onclick="if (event.target === this) closeGlobalInfoModal('warrantyModal')"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-lg overflow-hidden my-8">
+            <div class="bg-[#0A1120] px-6 py-5 flex items-center justify-between text-white">
+                <div>
+                    <h3 id="warrantyModalTitle" class="text-base font-extrabold tracking-tight">Syarat &amp; Ketentuan Garansi</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Perlindungan servis &amp; sparepart fafakomputer.</p>
+                </div>
+                <button type="button" onclick="closeGlobalInfoModal('warrantyModal')" aria-label="Tutup"
+                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-6 space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong class="text-[#0A1120]">Masa Garansi 7 Hari:</strong> Berlaku untuk keluhan/kerusakan yang sama sejak unit diterima pelanggan (kecuali produk digital non-garansi atau sesuai keterangan item).</li>
+                    <li><strong class="text-[#0A1120]">Segel &amp; Bukti Tiket:</strong> Wajib menyertakan kode tiket (<code class="text-xs font-bold text-[#1D4ED8]">FK-...</code> / <code class="text-xs font-bold text-[#1D4ED8]">ORD-...</code>) dan segel garansi workshop dalam kondisi utuh.</li>
+                    <li><strong class="text-[#0A1120]">Pengecualian:</strong> Garansi tidak berlaku akibat human error (terjatuh, terkena cairan, korsleting listrik eksternal, atau dibongkar pihak lain).</li>
+                    <li><strong class="text-[#0A1120]">Klaim Cepat:</strong> Hubungi WhatsApp admin dengan menyertakan kode tiket untuk penjadwalan pengecekan ulang tanpa biaya jasa tambahan.</li>
+                </ul>
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
+                    <a href="https://wa.me/62895365035256?text=Halo%20admin%20fafakomputer%2C%20saya%20ingin%20tanya%20atau%20klaim%20garansi." target="_blank" rel="noopener noreferrer"
+                       class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                        Hubungi Admin WA ↗
+                    </a>
+                    <button type="button" onclick="closeGlobalInfoModal('warrantyModal')"
+                            class="px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold cursor-pointer">
+                        Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LOKASI WORKSHOP -->
+    <div id="workshopModal" role="dialog" aria-modal="true" aria-labelledby="workshopModalTitle"
+         onclick="if (event.target === this) closeGlobalInfoModal('workshopModal')"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-lg overflow-hidden my-8">
+            <div class="bg-[#0A1120] px-6 py-5 flex items-center justify-between text-white">
+                <div>
+                    <h3 id="workshopModalTitle" class="text-base font-extrabold tracking-tight">Lokasi Workshop fafakomputer</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Drop-off mandiri atau koordinasi penjemputan kurir.</p>
+                </div>
+                <button type="button" onclick="closeGlobalInfoModal('workshopModal')" aria-label="Tutup"
+                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-600">
+                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-1.5">
+                    <p class="font-bold text-[#0A1120]">Jam Operasional Workshop</p>
+                    <p>Senin – Minggu: <strong class="text-[#0A1120]">09:00 – 19:00 WIB</strong></p>
+                    <p class="text-xs text-slate-500">Disarankan melakukan booking atau konfirmasi via WhatsApp sebelum datang agar teknisi siap menyambut unit Anda.</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-2.5">
+                    <a href="https://maps.app.goo.gl/n2UxrmZsGAYsXcbs7" target="_blank" rel="noopener noreferrer"
+                       class="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold">
+                        Buka Google Maps ↗
+                    </a>
+                    <a href="https://wa.me/62895365035256?text=Halo%20admin%20fafakomputer%2C%20saya%20ingin%20konfirmasi%20kunjungan%20ke%20workshop." target="_blank" rel="noopener noreferrer"
+                       class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                        Chat Admin WA ↗
+                    </a>
+                    <button type="button" onclick="closeGlobalInfoModal('workshopModal')"
+                            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Navbar Scroll Background Script -->
     <script>
@@ -183,6 +258,28 @@
             const dropdown = document.getElementById('user-menu-dropdown');
             if (wrapper && dropdown && !wrapper.contains(event.target)) {
                 dropdown.classList.add('hidden');
+            }
+        });
+
+        function openGlobalInfoModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeGlobalInfoModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                ['warrantyModal', 'workshopModal'].forEach(closeGlobalInfoModal);
             }
         });
     </script>

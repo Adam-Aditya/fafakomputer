@@ -5,7 +5,8 @@
     @if (session('catalog_order_info'))
         @php $orderInfo = session('catalog_order_info'); @endphp
         <!-- POP-UP SUKSES PEMBELIAN KATALOG -->
-        <div id="catalogOrderSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 overflow-y-auto">
+        <div id="catalogOrderSuccessModal" role="dialog" aria-modal="true" aria-labelledby="catalogOrderSuccessTitle"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 overflow-y-auto">
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-md overflow-hidden my-8">
                 <div class="bg-[#0A1120] px-6 py-6 text-center text-white">
                     <div class="w-12 h-12 rounded-2xl bg-[#10B981]/20 border border-[#10B981]/40 text-[#10B981] flex items-center justify-center mx-auto mb-3">
@@ -13,7 +14,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                         </svg>
                     </div>
-                    <h3 class="text-lg font-extrabold tracking-tight">Pesanan Katalog Terkirim!</h3>
+                    <h3 id="catalogOrderSuccessTitle" class="text-lg font-extrabold tracking-tight">Pesanan Katalog Terkirim!</h3>
                     <p class="text-xs text-slate-300 mt-1">Salin Kode Booking &amp; No. Telepon di bawah untuk melacak pesanan Anda di menu Tracking.</p>
                 </div>
                 <div class="p-6 space-y-4">
@@ -187,12 +188,18 @@
                         <div class="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between">
                             <div>
                                 <!-- Top Badges -->
+                                @php
+                                    $isItemDigital = ($item->product_type ?? 'physical') === 'digital';
+                                    $warrantyBadge = $item->warranty_days > 0
+                                        ? $item->warranty_days . ' Hari Garansi'
+                                        : ($isItemDigital ? 'Aktivasi Digital' : 'Non-Garansi');
+                                @endphp
                                 <div class="flex items-center justify-between gap-2 mb-3">
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ ($item->product_type ?? 'physical') === 'digital' ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-[#10B981]' }}">
-                                        {{ $item->badge_label ?: (($item->product_type ?? 'physical') === 'digital' ? 'Produk Digital' : 'Produk Fisik') }}
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $isItemDigital ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-[#10B981]' }}">
+                                        {{ $item->badge_label ?: ($isItemDigital ? 'Produk Digital' : 'Produk Fisik') }}
                                     </span>
                                     <span class="px-2.5 py-1 rounded-full bg-[#0A1120] text-white text-[10px] font-bold">
-                                        {{ $item->warranty_days }} Hari Garansi
+                                        {{ $warrantyBadge }}
                                     </span>
                                 </div>
 
@@ -202,12 +209,12 @@
                                         <img src="{{ asset('storage/' . $item->image_path) }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
                                     </div>
                                 @else
-                                    <div class="w-full h-36 rounded-2xl {{ $item->category === 'service' ? 'bg-[#091E42]' : 'bg-[#0F172A]' }} border border-slate-800 flex flex-col items-center justify-center p-4 text-center mb-3.5">
+                                    <div class="w-full h-36 rounded-2xl {{ $isItemDigital ? 'bg-gradient-to-br from-[#1E1B4B] to-[#0F172A]' : ($item->category === 'service' ? 'bg-[#091E42]' : 'bg-[#0F172A]') }} border border-slate-800 flex flex-col items-center justify-center p-4 text-center mb-3.5">
                                         <span class="text-xs font-black tracking-wider text-white uppercase">
-                                            {{ $item->highlight_metric ?: ($item->category === 'service' ? 'ESD-SAFE LAB' : 'ORIGINAL PART') }}
+                                            {{ $item->highlight_metric ?: ($isItemDigital ? 'DIGITAL PRODUCT' : ($item->category === 'service' ? 'ESD-SAFE LAB' : 'ORIGINAL PART')) }}
                                         </span>
                                         <span class="text-[10px] text-blue-200/80 mt-1">
-                                            {{ $item->category === 'service' ? 'Standar Laboratorium Presisi' : 'Teruji & Bergaransi Resmi' }}
+                                            {{ $isItemDigital ? 'Aktivasi & Pengiriman via WhatsApp' : ($item->category === 'service' ? 'Standar Laboratorium Presisi' : ($item->warranty_days > 0 ? 'Teruji & Bergaransi Resmi' : 'Produk Teruji fafakomputer')) }}
                                         </span>
                                     </div>
                                 @endif
@@ -285,15 +292,17 @@
     <!-- ============================================================ -->
     <!-- POP-UP MODAL: DETAIL PEMBELIAN KATALOG                       -->
     <!-- ============================================================ -->
-    <div id="catalogOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+    <div id="catalogOrderModal" role="dialog" aria-modal="true" aria-labelledby="catalogOrderModalTitle"
+         onclick="if (event.target === this) closeCatalogOrderModal()"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
             <!-- Header -->
             <div class="bg-[#0A1120] px-6 sm:px-8 py-5 flex items-center justify-between text-white">
                 <div>
-                    <h3 class="text-base sm:text-lg font-extrabold tracking-tight">Detail Pembelian &amp; Pemesanan</h3>
+                    <h3 id="catalogOrderModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Detail Pembelian &amp; Pemesanan</h3>
                     <p id="co_item_subtitle" class="text-xs text-slate-300 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeCatalogOrderModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
+                <button type="button" onclick="closeCatalogOrderModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
             </div>
 
             <!-- Form -->
@@ -317,7 +326,7 @@
                         </label>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="adjustCatalogQty(-1)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">−</button>
-                            <input type="number" id="co_quantity" name="quantity" value="1" min="1" max="100" required oninput="recalculateCatalogOrder()"
+                            <input type="number" id="co_quantity" name="quantity" value="1" min="1" max="100" required oninput="clampCatalogQty()"
                                    class="w-full text-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#0A1120] outline-none focus:border-[#1D4ED8]">
                             <button type="button" onclick="adjustCatalogQty(1)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">+</button>
                         </div>
@@ -439,10 +448,21 @@
                     </div>
                 </div>
 
+                <!-- Metode Pembayaran -->
+                <div>
+                    <label for="co_payment_method" class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pembayaran <span class="text-rose-500">*</span></label>
+                    <select id="co_payment_method" name="payment_method" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
+                        <option value="transfer_qris">Transfer Bank / QRIS (via WhatsApp)</option>
+                        <option value="cod_courier">Bayar di Tempat / COD Kurir</option>
+                        <option value="pay_at_workshop">Bayar di Workshop</option>
+                    </select>
+                </div>
+
                 <!-- Catatan Opsional -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Pembelian (Opsional)</label>
-                    <textarea name="customer_notes" rows="2" placeholder="Catatan tambahan (misal: minta cek kecocokan part, dll)..."
+                    <textarea name="customer_notes" rows="2" placeholder="Catatan tambahan (misal: minta cek kecocokan part, email akun tujuan untuk produk digital, dll)..."
                               class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none"></textarea>
                 </div>
 
@@ -453,17 +473,22 @@
                         <p class="text-slate-400">Diskon Voucher: <span id="co_summary_discount" class="text-[#10B981] font-semibold">- Rp 0</span></p>
                     </div>
                     <div class="text-right">
-                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Total Estimasi</p>
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Total Pembayaran</p>
                         <p id="co_summary_total" class="text-xl font-extrabold text-white">Rp 0</p>
                     </div>
+                </div>
+
+                <!-- Info Alur Pembayaran WhatsApp -->
+                <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/80 px-4 py-3 text-[11px] text-emerald-950 leading-relaxed">
+                    <strong>Alur Transaksi via WhatsApp:</strong> Setelah klik tombol di bawah, pesanan Anda tercatat dengan kode <code class="font-bold text-[#047857]">ORD-...</code> dan Anda langsung diarahkan ke WhatsApp Admin beserta rincian pesanan untuk menerima QRIS / nomor rekening pembayaran.
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-3">
                     <button type="button" onclick="closeCatalogOrderModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                         Batal
                     </button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
-                        Konfirmasi Pembelian ↗
+                    <button type="submit" id="co_submit_btn" class="px-6 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:bg-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
+                        Pesan &amp; Lanjut ke WhatsApp ↗
                     </button>
                 </div>
             </form>
@@ -483,9 +508,19 @@
             document.getElementById('co_item_subtitle').textContent = `${item.name} • Garansi ${item.warranty_days} Hari`;
 
             const qtyInput = document.getElementById('co_quantity');
-            qtyInput.value = 1;
-            qtyInput.max = item.stock && item.stock > 0 ? item.stock : 100;
-            document.getElementById('co_stock_info').textContent = item.stock !== null ? `(Stok: ${item.stock})` : '';
+            const submitBtn = document.getElementById('co_submit_btn');
+            const outOfStock = item.stock !== null && Number(item.stock) <= 0;
+            qtyInput.value = outOfStock ? 0 : 1;
+            qtyInput.min = outOfStock ? 0 : 1;
+            qtyInput.max = item.stock !== null ? Number(item.stock) : 100;
+            qtyInput.disabled = outOfStock;
+            if (submitBtn) {
+                submitBtn.disabled = outOfStock;
+                submitBtn.textContent = outOfStock ? 'Stok Habis' : 'Pesan & Lanjut ke WhatsApp ↗';
+            }
+            document.getElementById('co_stock_info').textContent = item.stock !== null
+                ? (outOfStock ? '(Stok Habis)' : `(Stok: ${item.stock})`)
+                : '';
 
             const subWrapper = document.getElementById('co_subcategory_wrapper');
             const subSelect = document.getElementById('co_subcategory_name');
@@ -509,7 +544,10 @@
 
             const isDigital = (item.product_type || 'physical') === 'digital';
             const typeLabel = isDigital ? 'Produk Digital' : 'Produk Fisik';
-            document.getElementById('co_item_subtitle').textContent = `${item.name} • ${typeLabel} • Garansi ${item.warranty_days} Hari`;
+            const warrantyLabel = Number(item.warranty_days || 0) > 0
+                ? `Garansi ${item.warranty_days} Hari`
+                : (isDigital ? 'Aktivasi Digital' : 'Non-Garansi');
+            document.getElementById('co_item_subtitle').textContent = `${item.name} • ${typeLabel} • ${warrantyLabel}`;
 
             document.getElementById('co_installation_wrapper').classList.toggle('hidden', isDigital);
             document.getElementById('co_installation').disabled = isDigital;
@@ -546,12 +584,52 @@
             document.body.classList.remove('overflow-hidden');
         }
 
+        function clampCatalogQty() {
+            const input = document.getElementById('co_quantity');
+            if (input.disabled) return;
+            const max = parseInt(input.max || '100', 10);
+            const raw = parseInt(input.value || '1', 10);
+            if (!isNaN(raw)) {
+                if (raw > max) input.value = max;
+                if (raw < 1) input.value = 1;
+            }
+            recalculateCatalogOrder();
+        }
+
         function adjustCatalogQty(delta) {
             const input = document.getElementById('co_quantity');
+            if (input.disabled) return;
             const max = parseInt(input.max || '100', 10);
             const next = Math.max(1, Math.min(max, (parseInt(input.value || '1', 10) + delta)));
             input.value = next;
             recalculateCatalogOrder();
+        }
+
+        function updatePaymentOptions() {
+            const select = document.getElementById('co_payment_method');
+            if (!select) return;
+            const isDigital = currentCatalogItem && (currentCatalogItem.product_type || 'physical') === 'digital';
+            const method = document.getElementById('co_delivery_method')?.value;
+            const isCourier = method === 'pickup_courier';
+
+            Array.from(select.options).forEach(opt => {
+                if (opt.value === 'transfer_qris') {
+                    opt.hidden = false;
+                    opt.disabled = false;
+                } else if (opt.value === 'cod_courier') {
+                    const show = !isDigital && isCourier;
+                    opt.hidden = !show;
+                    opt.disabled = !show;
+                } else if (opt.value === 'pay_at_workshop') {
+                    const show = !isDigital && !isCourier;
+                    opt.hidden = !show;
+                    opt.disabled = !show;
+                }
+            });
+
+            if (select.options[select.selectedIndex]?.disabled) {
+                select.value = 'transfer_qris';
+            }
         }
 
         function toggleCatalogDelivery() {
@@ -564,6 +642,7 @@
                 pickup.classList.add('hidden');
                 dropoff.classList.add('hidden');
                 addressInput.required = false;
+                updatePaymentOptions();
                 return;
             }
 
@@ -572,7 +651,16 @@
             pickup.classList.toggle('hidden', !isCourier);
             dropoff.classList.toggle('hidden', isCourier);
             addressInput.required = isCourier;
+            updatePaymentOptions();
         }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeCatalogOrderModal();
+                const successModal = document.getElementById('catalogOrderSuccessModal');
+                if (successModal) successModal.classList.add('hidden');
+            }
+        });
 
         let voucherTimer = null;
 

@@ -167,6 +167,9 @@ class BookingController extends Controller
             return $booking;
         });
 
+        $booking->load('bookingItems');
+        $serviceName = $booking->bookingItems->first()?->item_name_snapshot ?? 'Diagnosa / Konsultasi Umum';
+
         return redirect()->route('home')
             ->with('booking_success', "Booking servis berhasil dibuat! Kode Tiket Anda: {$booking->ticket_code}")
             ->with('booking_ticket_info', [
@@ -174,6 +177,12 @@ class BookingController extends Controller
                 'customer_wa' => $booking->customer_wa,
                 'customer_name' => $booking->customer_name,
                 'laptop_brand_series' => $booking->laptop_brand_series,
+                'service_name' => $serviceName,
+                'delivery_method' => $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri / Drop-off',
+                'scheduled_date' => $booking->scheduled_date?->format('d/m/Y') ?? $validated['scheduled_date'],
+                'scheduled_time_slot' => $booking->scheduled_time_slot,
+                'pickup_address' => $booking->pickup_address,
+                'total_price' => (float) $booking->total_price,
             ]);
     }
 }

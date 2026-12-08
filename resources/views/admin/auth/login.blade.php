@@ -62,6 +62,12 @@
                             <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                             <span>Ingat saya</span>
                         </label>
+                        <a href="https://wa.me/62895365035256?text=Halo%20admin%20fafakomputer%2C%20saya%20lupa%20password%20akun%20member%20saya." target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-500 hover:text-[#1D4ED8] transition-colors">
+                            Lupa Password?
+                        </a>
+                    </div>
+
+                    <div class="pt-1 text-right">
                         <a href="{{ route('home') }}" class="text-xs font-semibold text-[#1D4ED8] hover:underline">
                             ← Kembali ke Beranda
                         </a>
