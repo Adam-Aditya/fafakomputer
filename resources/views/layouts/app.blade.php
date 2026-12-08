@@ -75,9 +75,8 @@
                                 @php
                                     $tier = $user->member_tier ?: 'Basic Tier';
                                     $tierClass = match ($tier) {
-                                        'Workstation' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                        'Pro Gamer' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                        default => 'bg-blue-50 text-[#1D4ED8] border-blue-200',
+                                        'Workstation' => 'bg-emerald-50 text-emerald-600 border-emerald-200',
+                                        default => 'bg-blue-50 text-blue-600 border-blue-200',
                                     };
                                 @endphp
                                 <div class="flex items-center justify-between gap-2">
