@@ -8,6 +8,7 @@
             'diagnosing' => 'Diagnostik',
             'in_progress' => 'Pengerjaan',
             'testing_qc' => 'Testing & QC',
+            'waiting_payment' => 'Menunggu Pembayaran',
             'completed' => 'Selesai',
         ];
         $stepKeys = array_keys($steps);
@@ -99,7 +100,7 @@
             @else
                 <div class="bg-white rounded-3xl border border-slate-200/80 p-10 text-center shadow-xs">
                     <p class="text-sm font-bold text-[#0A1120]">Belum ada riwayat servis pada akun Anda</p>
-                    <p class="text-xs text-slate-500 mt-1 mb-5">Ajukan perbaikan laptop melalui tombol Mulai Perbaiki Komputer Anda di beranda.</p>
+                    <p class="text-xs text-slate-500 mt-1 mb-5">Ajukan perbaikan laptop melalui tombol Mulai Perbaiki Laptop Anda di beranda.</p>
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-2 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-2.5 rounded-full text-xs font-semibold transition-all">
                         ← Kembali ke Beranda
                     </a>

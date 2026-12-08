@@ -19,6 +19,8 @@
                 </span>
                 @if ($isCancelled)
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600">Dibatalkan</span>
+                @elseif ($booking->status === 'waiting_payment')
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">Menunggu Pembayaran</span>
                 @elseif ($booking->status === 'completed')
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#10B981]">Selesai</span>
                 @endif
@@ -38,7 +40,7 @@
     <!-- Progress Stepper (Hanya tampil saat progres masih berjalan) -->
     @if (!$isCancelled && !$isCompleted)
         <div class="py-6 border-b border-slate-100">
-            <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-7 gap-2.5">
                 @foreach ($steps as $key => $label)
                     @php
                         $idx = array_search($key, $stepKeys, true);
@@ -55,6 +57,36 @@
                     </div>
                 @endforeach
             </div>
+
+            @if ($booking->status === 'waiting_payment')
+                @php
+                    $paymentMethodNote = $booking->initial_condition_notes['payment_method'] ?? 'Transfer Bank / QRIS (via WhatsApp)';
+                    $waPayLines = [
+                        '*KONFIRMASI PEMBAYARAN - fafakomputer*',
+                        '• Kode Tiket: ' . $booking->ticket_code,
+                        '• Nama: ' . $booking->customer_name,
+                        '• Unit / Item: ' . ($itemNames ?: $booking->laptop_brand_series),
+                        '• Total Tagihan: Rp ' . number_format($booking->total_price, 0, ',', '.'),
+                        '• Metode Bayar: ' . $paymentMethodNote,
+                        '',
+                        'Halo admin fafakomputer, saya ingin menyelesaikan pembayaran untuk tiket di atas. Mohon info QRIS / nomor rekeningnya. Terima kasih!',
+                    ];
+                    $waPayUrl = 'https://wa.me/62895365035256?text=' . rawurlencode(implode("\n", $waPayLines));
+                @endphp
+                <div class="mt-4 rounded-2xl bg-orange-50/90 border border-orange-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-extrabold text-orange-950">Menunggu Pembayaran — Rp {{ number_format($booking->total_price, 0, ',', '.') }}</p>
+                        <p class="text-[11px] text-orange-800 mt-0.5">
+                            Unit/pesanan Anda telah selesai tahap Testing &amp; QC. Silakan lakukan pembayaran atau konfirmasi melalui WhatsApp Admin agar status dapat diselesaikan.
+                        </p>
+                    </div>
+                    <a href="{{ $waPayUrl }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold shadow-xs transition-all shrink-0 whitespace-nowrap">
+                        <span>Bayar via WhatsApp</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+            @endif
         </div>
     @endif
 

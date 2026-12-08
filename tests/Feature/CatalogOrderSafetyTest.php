@@ -113,4 +113,46 @@ class CatalogOrderSafetyTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertDatabaseCount('bookings', 1);
     }
+
+    public function test_admin_can_set_waiting_payment_and_tracking_shows_whatsapp_payment_cta(): void
+    {
+        $admin = \App\Models\User::factory()->create([
+            'role' => 'admin',
+            'username' => 'admin_wp',
+        ]);
+
+        $booking = \App\Models\Booking::create([
+            'ticket_code' => 'FK-202612-777',
+            'customer_name' => 'Budi',
+            'customer_wa' => '081234567899',
+            'laptop_brand_series' => 'Lenovo Legion',
+            'issue_complaint' => 'Repasta',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'status' => 'testing_qc',
+            'total_price' => 75000,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.bookings.update', $booking), [
+                'status' => 'waiting_payment',
+                'total_price' => 75000,
+            ])
+            ->assertRedirect(route('admin.bookings.index'));
+
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'status' => 'waiting_payment',
+        ]);
+
+        $this->get(route('tracking.index', [
+            'ticket_code' => 'FK-202612-777',
+            'customer_wa' => '081234567899',
+        ]))
+            ->assertOk()
+            ->assertSee('Menunggu Pembayaran')
+            ->assertSee('Bayar via WhatsApp')
+            ->assertSee('https://wa.me/62895365035256?text=', false);
+    }
 }

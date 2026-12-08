@@ -34,6 +34,7 @@
                                 'diagnosing' => ['3. Diagnostik', 'bg-indigo-50 text-indigo-700'],
                                 'in_progress' => ['4. Pengerjaan', 'bg-amber-50 text-amber-700'],
                                 'testing_qc' => ['5. Testing & QC', 'bg-purple-50 text-purple-700'],
+                                'waiting_payment' => ['6. Menunggu Pembayaran', 'bg-orange-50 text-orange-700'],
                                 'completed' => ['Selesai', 'bg-emerald-50 text-[#10B981]'],
                                 'cancelled' => ['Dibatalkan', 'bg-rose-50 text-rose-600'],
                             ];
@@ -142,6 +143,7 @@
                             <option value="diagnosing">Step 3: Diagnostik (diagnosing)</option>
                             <option value="in_progress">Step 4: Pengerjaan (in_progress)</option>
                             <option value="testing_qc">Step 5: Testing &amp; QC (testing_qc)</option>
+                            <option value="waiting_payment">Step 6: Menunggu Pembayaran (waiting_payment)</option>
                             <option value="completed">Selesai (completed)</option>
                             <option value="cancelled">Dibatalkan (cancelled)</option>
                         </select>

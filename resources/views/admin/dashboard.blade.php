@@ -161,6 +161,7 @@
                                     'diagnosing' => ['Diagnosing', 'bg-indigo-50 text-indigo-700'],
                                     'in_progress' => ['In Progress', 'bg-amber-50 text-amber-700'],
                                     'testing_qc' => ['Testing QC', 'bg-purple-50 text-purple-700'],
+                                    'waiting_payment' => ['Menunggu Pembayaran', 'bg-orange-50 text-orange-700'],
                                     'completed' => ['Completed', 'bg-emerald-50 text-[#10B981]'],
                                     'cancelled' => ['Cancelled', 'bg-rose-50 text-rose-600'],
                                 ];

@@ -28,7 +28,7 @@ class BookingController extends Controller
     public function update(Request $request, Booking $booking): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,picked_up,diagnosing,in_progress,testing_qc,completed,cancelled'],
+            'status' => ['required', 'in:pending,picked_up,diagnosing,in_progress,testing_qc,waiting_payment,completed,cancelled'],
             'total_price' => ['nullable', 'numeric', 'min:0'],
             'temp_before_celsius' => ['nullable', 'numeric', 'min:0', 'max:150'],
             'temp_after_celsius' => ['nullable', 'numeric', 'min:0', 'max:150'],
