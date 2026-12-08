@@ -88,7 +88,7 @@
                             </td>
                             <td class="py-3.5 px-4">
                                 @if ($item->badge_label)
-                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                                    <span class="inline-block max-w-[150px] truncate whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200" title="{{ $item->badge_label }}">
                                         {{ $item->badge_label }}
                                     </span>
                                 @else

@@ -19,7 +19,8 @@
                 $waBookingLines[] = '• Alamat Jemput: ' . $ticketInfo['pickup_address'];
             }
             $estPrice = (float) ($ticketInfo['total_price'] ?? 0);
-            $waBookingLines[] = '• Estimasi Biaya Awal: ' . ($estPrice > 0 ? 'Rp ' . number_format($estPrice, 0, ',', '.') : 'Menunggu diagnosa teknisi');
+            $isFreeVoucher = !empty($ticketInfo['is_using_free_voucher']);
+            $waBookingLines[] = '• Estimasi Biaya Awal: ' . ($isFreeVoucher ? 'Gratis (Voucher Loyalty 5x)' : ($estPrice > 0 ? 'Rp ' . number_format($estPrice, 0, ',', '.') : 'Menunggu diagnosa teknisi'));
             $waBookingLines[] = '• Pembayaran: Setelah diagnosa / servis selesai';
             $waBookingLines[] = '';
             $waBookingLines[] = 'Mohon konfirmasi jadwal dan estimasi penanganannya. Terima kasih!';
@@ -736,6 +737,18 @@
                 </div>
 
                 <!-- Info Alur Pembayaran -->
+                @auth
+                    @if (auth()->user()->free_service_voucher > 0)
+                        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3">
+                            <label class="inline-flex items-center gap-2.5 text-xs font-bold text-emerald-900 cursor-pointer">
+                                <input type="checkbox" name="use_free_voucher" value="1" class="rounded border-emerald-300 text-[#10B981] focus:ring-[#10B981]">
+                                <span>Gunakan Voucher 1x Gratis Deep Clean (Tersedia: {{ auth()->user()->free_service_voucher }} Voucher)</span>
+                            </label>
+                            <p class="text-[11px] text-emerald-700 mt-1 pl-6">Biaya jasa Deep Clean otomatis menjadi Rp 0 saat voucher digunakan.</p>
+                        </div>
+                    @endif
+                @endauth
+
                 <div class="rounded-2xl bg-blue-50/70 border border-blue-200/80 px-4 py-3 text-[11px] text-slate-700 leading-relaxed">
                     <strong class="text-[#0A1120]">Pembayaran via WhatsApp setelah diagnosa:</strong> Setelah mengirim permintaan ini, Anda akan mendapatkan Kode Booking (<code class="font-bold text-[#1D4ED8]">FK-...</code>) dan tombol konfirmasi ke WhatsApp admin. Pembayaran dilakukan setelah estimasi biaya disepakati.
                 </div>

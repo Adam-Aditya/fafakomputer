@@ -18,7 +18,10 @@ class ReportController extends Controller
         $query = $this->buildFilteredQuery($request);
 
         $totalBooking = (clone $query)->count();
-        $totalRevenue = (clone $query)->sum('total_price');
+        $statusFilter = $request->input('status', 'all');
+        $totalRevenue = $statusFilter === 'all'
+            ? (clone $query)->where('status', 'completed')->sum('total_price')
+            : (clone $query)->sum('total_price');
         $bookings = $query->latest()->paginate(20)->withQueryString();
 
         return view('admin.reports.index', compact(
@@ -35,7 +38,10 @@ class ReportController extends Controller
         $query = $this->buildFilteredQuery($request);
         $bookings = $query->latest()->get();
         $totalBooking = $bookings->count();
-        $totalRevenue = $bookings->sum('total_price');
+        $statusFilter = $request->input('status', 'all');
+        $totalRevenue = $statusFilter === 'all'
+            ? $bookings->where('status', 'completed')->sum('total_price')
+            : $bookings->sum('total_price');
 
         $filters = [
             'from_date' => $request->input('from_date'),

@@ -75,9 +75,15 @@
                                 <p class="text-xs font-bold text-[#0A1120] truncate">{{ $user->name }}</p>
                                 <p class="text-[11px] text-slate-500 truncate">{{ $user->email }}</p>
                                 @if ($user->role === 'customer')
-                                    <div class="mt-2 flex items-center justify-between text-[11px] font-semibold bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
-                                        <span class="text-slate-600">Loyalty Stamp</span>
-                                        <span class="text-[#1D4ED8]">{{ $user->service_stamp_count }}/5</span>
+                                    <div class="mt-2 space-y-1.5">
+                                        <div class="flex items-center justify-between text-[11px] font-semibold bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                                            <span class="text-slate-600">Loyalty Stamp</span>
+                                            <span class="text-[#1D4ED8]">{{ $user->service_stamp_count }}/5</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-[11px] font-semibold rounded-lg px-2.5 py-1.5 border {{ $user->free_service_voucher > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-100 text-slate-600' }}">
+                                            <span>Voucher Deep Clean</span>
+                                            <span>{{ $user->free_service_voucher }} Free</span>
+                                        </div>
                                     </div>
                                 @endif
                             </div>

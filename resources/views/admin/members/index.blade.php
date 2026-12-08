@@ -2,9 +2,29 @@
 
 @section('content')
     <!-- Header -->
-    <div class="mb-7">
+    <div class="mb-5">
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1120]">Member &amp; Loyalty 5x</h1>
         <p class="text-xs sm:text-sm text-[#64748B] mt-1">Daftar member terdaftar pada program 5x Servis Gratis 1x Perawatan Deep Clean.</p>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs mb-5">
+        <form action="{{ route('admin.members.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama member, email, atau nomor WA..."
+                   class="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
+            <select name="tier" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-[#1D4ED8] outline-none">
+                <option value="all" @selected(request('tier', 'all') === 'all')>Semua Tier</option>
+                <option value="Basic Tier" @selected(request('tier') === 'Basic Tier')>Basic Tier</option>
+                <option value="Pro Gamer" @selected(request('tier') === 'Pro Gamer')>Pro Gamer</option>
+                <option value="Workstation" @selected(request('tier') === 'Workstation')>Workstation</option>
+            </select>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold cursor-pointer">Cari</button>
+                @if (request()->filled('q') || (request()->filled('tier') && request('tier') !== 'all'))
+                    <a href="{{ route('admin.members.index') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</a>
+                @endif
+            </div>
+        </form>
     </div>
 
     <!-- Table Card -->
@@ -13,34 +33,34 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                        <th class="py-3.5 px-5">No</th>
-                        <th class="py-3.5 px-4">Nama Member</th>
-                        <th class="py-3.5 px-4">No. WhatsApp</th>
-                        <th class="py-3.5 px-4">Progres Stamp</th>
-                        <th class="py-3.5 px-4">Voucher Gratis (5x = 1 FREE)</th>
-                        <th class="py-3.5 px-4">Total Servis</th>
-                        <th class="py-3.5 px-5 text-right">Aksi</th>
+                        <th class="py-3 px-3">No</th>
+                        <th class="py-3 px-3">Nama Member</th>
+                        <th class="py-3 px-3">No. WA</th>
+                        <th class="py-3 px-3">Stamp</th>
+                        <th class="py-3 px-3">Voucher</th>
+                        <th class="py-3 px-3">Servis</th>
+                        <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <tbody class="divide-y divide-slate-100 text-xs">
                     @forelse ($members as $index => $member)
                         @php
                             $stamps = (int) $member->service_stamp_count;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-4 px-5 font-semibold text-slate-500">{{ $members->firstItem() + $index }}</td>
-                            <td class="py-4 px-4">
+                            <td class="py-3 px-3 font-semibold text-slate-500">{{ $members->firstItem() + $index }}</td>
+                            <td class="py-3 px-3">
                                 <div class="font-bold text-[#0A1120]">{{ $member->name }}</div>
                                 <div class="text-[11px] text-[#64748B]">{{ $member->member_tier }} • {{ $member->email }}</div>
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap font-medium text-slate-700">
+                            <td class="py-3 px-3 whitespace-nowrap font-medium text-slate-700">
                                 {{ $member->phone_wa ?? '-' }}
                             </td>
-                            <td class="py-4 px-4">
-                                <div class="flex items-center gap-2.5">
+                            <td class="py-3 px-3">
+                                <div class="flex items-center gap-2">
                                     <div class="flex items-center gap-1">
                                         @for ($i = 1; $i <= 5; $i++)
-                                            <span class="w-2.5 h-2.5 rounded-full {{ $i <= $stamps ? ($stamps >= 5 ? 'bg-[#10B981]' : 'bg-[#1D4ED8]') : 'bg-slate-200' }}"></span>
+                                            <span class="w-2 h-2 rounded-full {{ $i <= $stamps ? ($stamps >= 5 ? 'bg-[#10B981]' : 'bg-[#1D4ED8]') : 'bg-slate-200' }}"></span>
                                         @endfor
                                     </div>
                                     <span class="text-xs font-bold {{ $stamps >= 5 ? 'text-[#10B981]' : 'text-[#0A1120]' }}">
@@ -48,38 +68,38 @@
                                     </span>
                                 </div>
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap">
+                            <td class="py-3 px-3 whitespace-nowrap">
                                 @if ($member->free_service_voucher > 0)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-[#10B981]">
-                                        {{ $member->free_service_voucher }} Voucher FREE
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-[#10B981]">
+                                        {{ $member->free_service_voucher }} Free
                                     </span>
                                 @else
-                                    <span class="text-xs text-[#64748B]">0 Voucher</span>
+                                    <span class="text-xs text-[#64748B]">0</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap font-bold text-[#0A1120]">
-                                {{ $member->bookings_count }}x Servis
+                            <td class="py-3 px-3 whitespace-nowrap font-bold text-[#0A1120]">
+                                {{ $member->bookings_count }}x
                             </td>
-                            <td class="py-4 px-5 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-2">
+                            <td class="py-3 px-3 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
                                     <button type="button"
                                             onclick="openLoyaltyLogsModal({{ $member->id }})"
-                                            class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0A1120] hover:text-white text-slate-700 text-xs font-semibold transition-all cursor-pointer">
-                                        Lihat Riwayat
+                                            class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0A1120] hover:text-white text-slate-700 text-[11px] font-semibold transition-all cursor-pointer">
+                                        Riwayat
                                     </button>
                                     <form action="{{ route('admin.members.reset-password', $member) }}" method="POST" onsubmit="return confirm('Reset password member {{ addslashes($member->name) }} menjadi default (123456)?')">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit"
-                                                class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition-all cursor-pointer">
-                                            Reset Password
+                                                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-semibold transition-all cursor-pointer">
+                                            Reset PW
                                         </button>
                                     </form>
                                     <form action="{{ route('admin.members.destroy', $member) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus member {{ addslashes($member->name) }}?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
-                                                class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-all cursor-pointer">
+                                                class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold transition-all cursor-pointer">
                                             Hapus
                                         </button>
                                     </form>

@@ -53,6 +53,7 @@ class BookingController extends Controller
             'thermal_paste_note' => ['nullable', 'string', 'max:255'],
             'battery_option' => ['nullable', 'string', 'max:150'],
             'battery_note' => ['nullable', 'string', 'max:255'],
+            'use_free_voucher' => ['nullable', 'boolean'],
             'customer_notes' => ['nullable', 'string', 'max:2000'],
         ], [
             'pickup_address.required_if' => 'Alamat penjemputan wajib diisi jika memilih Kurir fafakomputer.',
@@ -64,7 +65,7 @@ class BookingController extends Controller
             ]);
         }
 
-        $booking = DB::transaction(function () use ($validated) {
+        $booking = DB::transaction(function () use ($validated, $request) {
             $slotTaken = Booking::whereDate('scheduled_date', $validated['scheduled_date'])
                 ->where('scheduled_time_slot', $validated['scheduled_time_slot'])
                 ->where('status', '!=', 'cancelled')
@@ -127,8 +128,22 @@ class BookingController extends Controller
                 $conditionSummary .= " | Varian: {$subInfo}";
             }
 
+            $useFreeVoucher = false;
+            if ($request->boolean('use_free_voucher') && auth()->check()) {
+                /** @var \App\Models\User|null $member */
+                $member = \App\Models\User::lockForUpdate()->find(auth()->id());
+                if ($member && $member->free_service_voucher > 0) {
+                    $useFreeVoucher = true;
+                    $member->decrement('free_service_voucher');
+                    $totalPrice = 0;
+                }
+            }
+
             $notes = trim((string) ($validated['customer_notes'] ?? ''));
             $issueComplaint = $notes !== '' ? $notes : $conditionSummary;
+            if ($useFreeVoucher) {
+                $issueComplaint = '[Klaim Voucher Gratis Deep Clean] ' . $issueComplaint;
+            }
 
             $booking = Booking::create([
                 'ticket_code' => $ticketCode,
@@ -151,6 +166,7 @@ class BookingController extends Controller
                     'subcategory_note' => $selectedSubNote,
                     'customer_notes' => $notes !== '' ? $notes : null,
                 ],
+                'is_using_free_voucher' => $useFreeVoucher,
                 'total_price' => $totalPrice,
             ]);
 
@@ -182,6 +198,7 @@ class BookingController extends Controller
                 'scheduled_date' => $booking->scheduled_date?->format('d/m/Y') ?? $validated['scheduled_date'],
                 'scheduled_time_slot' => $booking->scheduled_time_slot,
                 'pickup_address' => $booking->pickup_address,
+                'is_using_free_voucher' => $booking->is_using_free_voucher,
                 'total_price' => (float) $booking->total_price,
             ]);
     }

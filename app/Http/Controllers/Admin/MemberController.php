@@ -12,12 +12,25 @@ use Illuminate\View\View;
 
 class MemberController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $members = User::where('role', 'customer')
-            ->withCount('bookings')
-            ->latest()
-            ->paginate(15);
+        $query = User::where('role', 'customer')
+            ->withCount('bookings');
+
+        if ($request->filled('q')) {
+            $keyword = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                  ->orWhere('email', 'like', "%{$keyword}%")
+                  ->orWhere('phone_wa', 'like', "%{$keyword}%");
+            });
+        }
+
+        if ($request->filled('tier') && $request->input('tier') !== 'all') {
+            $query->where('member_tier', $request->input('tier'));
+        }
+
+        $members = $query->latest()->paginate(15)->withQueryString();
 
         return view('admin.members.index', compact('members'));
     }

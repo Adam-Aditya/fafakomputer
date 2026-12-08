@@ -696,11 +696,19 @@
                 return;
             }
 
+            feedback.textContent = 'Mengecek kode voucher...';
+            feedback.className = 'font-semibold text-slate-500';
+            document.getElementById('co_summary_discount').textContent = '- Rp 0';
+            document.getElementById('co_summary_total').textContent = formatIdr(subtotal);
+
             clearTimeout(voucherTimer);
             voucherTimer = setTimeout(async () => {
                 try {
                     const res = await fetch(`{{ route('catalog.check-voucher') }}?code=${encodeURIComponent(voucherInput)}&subtotal=${subtotal}`);
                     const data = await res.json();
+                    const latestInput = (document.getElementById('co_voucher_code').value || '').trim().toUpperCase();
+                    if (latestInput !== voucherInput) return;
+
                     const discount = data.valid ? Number(data.discount_amount || 0) : 0;
                     feedback.textContent = data.message || '';
                     feedback.className = data.valid ? 'font-semibold text-[#10B981]' : 'font-semibold text-rose-500';

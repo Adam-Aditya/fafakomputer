@@ -16,11 +16,25 @@ class BookingController extends Controller
     {
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $bookings = Booking::with(['user', 'bookingItems.catalogItem'])
-            ->latest()
-            ->paginate(15);
+        $query = Booking::with(['user', 'bookingItems.catalogItem']);
+
+        if ($request->filled('q')) {
+            $keyword = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($keyword) {
+                $q->where('ticket_code', 'like', "%{$keyword}%")
+                  ->orWhere('customer_name', 'like', "%{$keyword}%")
+                  ->orWhere('customer_wa', 'like', "%{$keyword}%")
+                  ->orWhere('laptop_brand_series', 'like', "%{$keyword}%");
+            });
+        }
+
+        if ($request->filled('status') && $request->input('status') !== 'all') {
+            $query->where('status', $request->input('status'));
+        }
+
+        $bookings = $query->latest()->paginate(15)->withQueryString();
 
         return view('admin.bookings.index', compact('bookings'));
     }

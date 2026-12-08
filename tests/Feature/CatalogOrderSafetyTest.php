@@ -155,4 +155,89 @@ class CatalogOrderSafetyTest extends TestCase
             ->assertSee('Bayar via WhatsApp')
             ->assertSee('https://wa.me/62895365035256?text=', false);
     }
+
+    public function test_member_can_claim_free_deep_clean_voucher_on_booking(): void
+    {
+        $member = \App\Models\User::factory()->create([
+            'role' => 'customer',
+            'free_service_voucher' => 1,
+        ]);
+
+        $service = CatalogItem::create([
+            'category' => 'service',
+            'name' => 'Deep Clean',
+            'slug' => 'deep-clean-voucher-test',
+            'description' => 'Layanan Deep Clean',
+            'price_min' => 50000,
+            'warranty_days' => 7,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($member)
+            ->post(route('booking.store'), [
+                'customer_name' => $member->name,
+                'customer_wa' => '081234567890',
+                'laptop_brand_series' => 'ASUS Vivobook',
+                'catalog_item_id' => $service->id,
+                'delivery_method' => 'drop_off_delivery',
+                'scheduled_date' => now()->addDay()->toDateString(),
+                'scheduled_time_slot' => '09:00 - 12:00',
+                'physical_condition' => 'Mulus',
+                'screen_condition' => 'Normal',
+                'power_status' => 'Menyala Normal',
+                'use_free_voucher' => '1',
+            ])
+            ->assertRedirect(route('home'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $member->id,
+            'free_service_voucher' => 0,
+        ]);
+
+        $this->assertDatabaseHas('bookings', [
+            'user_id' => $member->id,
+            'is_using_free_voucher' => 1,
+            'total_price' => 0,
+        ]);
+    }
+
+    public function test_admin_reports_only_sums_completed_revenue_when_unfiltered(): void
+    {
+        $admin = \App\Models\User::factory()->create([
+            'role' => 'admin',
+            'username' => 'admin_rep',
+        ]);
+
+        \App\Models\Booking::create([
+            'ticket_code' => 'FK-202612-801',
+            'customer_name' => 'A',
+            'customer_wa' => '081111111111',
+            'laptop_brand_series' => 'A',
+            'issue_complaint' => 'A',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '09:00 - 12:00',
+            'status' => 'completed',
+            'total_price' => 100000,
+        ]);
+
+        \App\Models\Booking::create([
+            'ticket_code' => 'FK-202612-802',
+            'customer_name' => 'B',
+            'customer_wa' => '082222222222',
+            'laptop_brand_series' => 'B',
+            'issue_complaint' => 'B',
+            'delivery_method' => 'drop_off_delivery',
+            'scheduled_date' => now()->toDateString(),
+            'scheduled_time_slot' => '13:00 - 16:00',
+            'status' => 'cancelled',
+            'total_price' => 75000,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertSee('Rp 100.000')
+            ->assertDontSee('Rp 175.000');
+    }
 }

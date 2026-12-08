@@ -2,9 +2,34 @@
 
 @section('content')
     <!-- Header -->
-    <div class="mb-7">
+    <div class="mb-5">
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0A1120]">Kelola Booking Servis</h1>
         <p class="text-xs sm:text-sm text-[#64748B] mt-1">Pantau antrean unit, perbarui status pengerjaan, suhu teknisi, dan dokumentasi Before-After.</p>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs mb-5">
+        <form action="{{ route('admin.bookings.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode booking, nama, WA, atau laptop..."
+                   class="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
+            <select name="status" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-[#1D4ED8] outline-none">
+                <option value="all" @selected(request('status', 'all') === 'all')>Semua Status</option>
+                <option value="pending" @selected(request('status') === 'pending')>1. Menunggu Unit</option>
+                <option value="picked_up" @selected(request('status') === 'picked_up')>2. Dijemput Kurir</option>
+                <option value="diagnosing" @selected(request('status') === 'diagnosing')>3. Diagnostik</option>
+                <option value="in_progress" @selected(request('status') === 'in_progress')>4. Pengerjaan</option>
+                <option value="testing_qc" @selected(request('status') === 'testing_qc')>5. Testing &amp; QC</option>
+                <option value="waiting_payment" @selected(request('status') === 'waiting_payment')>6. Menunggu Pembayaran</option>
+                <option value="completed" @selected(request('status') === 'completed')>Selesai</option>
+                <option value="cancelled" @selected(request('status') === 'cancelled')>Dibatalkan</option>
+            </select>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold cursor-pointer">Cari</button>
+                @if (request()->filled('q') || (request()->filled('status') && request('status') !== 'all'))
+                    <a href="{{ route('admin.bookings.index') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</a>
+                @endif
+            </div>
+        </form>
     </div>
 
     <!-- Table Card -->
@@ -13,19 +38,19 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                        <th class="py-3.5 px-5">No</th>
-                        <th class="py-3.5 px-4">Kode Booking</th>
-                        <th class="py-3.5 px-4">Pelanggan</th>
-                        <th class="py-3.5 px-4">Layanan / Part</th>
-                        <th class="py-3.5 px-4">Metode</th>
-                        <th class="py-3.5 px-4">Suhu (°C)</th>
-                        <th class="py-3.5 px-4">Total</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-4">Tanggal</th>
-                        <th class="py-3.5 px-5 text-right">Aksi</th>
+                        <th class="py-3 px-3">No</th>
+                        <th class="py-3 px-2.5">Kode</th>
+                        <th class="py-3 px-2.5">Pelanggan</th>
+                        <th class="py-3 px-2.5">Layanan / Part</th>
+                        <th class="py-3 px-2.5">Metode</th>
+                        <th class="py-3 px-2.5">Suhu</th>
+                        <th class="py-3 px-2.5">Total</th>
+                        <th class="py-3 px-2.5">Status</th>
+                        <th class="py-3 px-2.5">Tanggal</th>
+                        <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <tbody class="divide-y divide-slate-100 text-xs">
                     @forelse ($bookings as $index => $booking)
                         @php
                             $statusMap = [
@@ -42,49 +67,49 @@
                             $itemNames = $booking->bookingItems->pluck('item_name_snapshot')->implode(', ');
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-5 font-semibold text-slate-500">{{ $bookings->firstItem() + $index }}</td>
-                            <td class="py-3.5 px-4 font-bold text-[#0A1120] whitespace-nowrap">{{ $booking->ticket_code }}</td>
-                            <td class="py-3.5 px-4">
-                                <div class="font-semibold text-[#0A1120]">{{ $booking->customer_name }}</div>
-                                <div class="text-[11px] flex items-center gap-1.5 mt-0.5">
-                                    <span class="px-2 py-0.5 rounded-full font-semibold {{ $booking->isGuest() ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-[#1D4ED8]' }}">
+                            <td class="py-3 px-3 font-semibold text-slate-500">{{ $bookings->firstItem() + $index }}</td>
+                            <td class="py-3 px-2.5 font-bold text-[#0A1120] whitespace-nowrap">{{ $booking->ticket_code }}</td>
+                            <td class="py-3 px-2.5">
+                                <div class="font-semibold text-[#0A1120] max-w-[120px] truncate">{{ $booking->customer_name }}</div>
+                                <div class="text-[10px] flex items-center gap-1 mt-0.5">
+                                    <span class="px-1.5 py-0.5 rounded-full font-semibold {{ $booking->isGuest() ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-[#1D4ED8]' }}">
                                         {{ $booking->isGuest() ? 'Guest' : 'Member' }}
                                     </span>
                                     <span class="text-[#64748B]">{{ $booking->customer_wa }}</span>
                                 </div>
                             </td>
-                            <td class="py-3.5 px-4 max-w-[200px]">
+                            <td class="py-3 px-2.5 max-w-[140px]">
                                 <div class="font-medium text-slate-800 truncate">{{ $itemNames ?: '-' }}</div>
                                 <div class="text-[11px] text-[#64748B] truncate">{{ $booking->laptop_brand_series }}</div>
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $booking->delivery_method === 'pickup_courier' ? 'bg-blue-50 text-[#1D4ED8]' : 'bg-slate-100 text-slate-700' }}">
-                                    {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri' }}
+                            <td class="py-3 px-2.5 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $booking->delivery_method === 'pickup_courier' ? 'bg-blue-50 text-[#1D4ED8]' : 'bg-slate-100 text-slate-700' }}">
+                                    {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir' : 'Mandiri' }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-slate-700">
+                            <td class="py-3 px-2.5 whitespace-nowrap text-[11px] font-medium text-slate-700">
                                 @if (!is_null($booking->temp_before_celsius) || !is_null($booking->temp_after_celsius))
-                                    <span>{{ $booking->temp_before_celsius ?? '-' }}°C → <strong class="text-[#10B981]">{{ $booking->temp_after_celsius ?? '-' }}°C</strong></span>
+                                    <span>{{ $booking->temp_before_celsius ?? '-' }}→<strong class="text-[#10B981]">{{ $booking->temp_after_celsius ?? '-' }}°C</strong></span>
                                 @else
-                                    <span class="text-slate-400">Belum dicek</span>
+                                    <span class="text-slate-400">-</span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap font-bold text-[#0A1120]">
+                            <td class="py-3 px-2.5 whitespace-nowrap font-bold text-[#0A1120]">
                                 Rp {{ number_format($booking->total_price, 0, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $statusClass }}">
+                            <td class="py-3 px-2.5 whitespace-nowrap">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $statusClass }}">
                                     {{ $statusLabel }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-[#64748B]">
+                            <td class="py-3 px-2.5 whitespace-nowrap text-[11px] text-[#64748B]">
                                 {{ $booking->created_at?->locale('id')->translatedFormat('d M Y') }}
                             </td>
-                            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                            <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <button type="button"
                                         onclick='openBookingModal(@json($booking))'
-                                        class="px-3.5 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold transition-all cursor-pointer">
-                                    Update Progres
+                                        class="px-3 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-[11px] font-semibold transition-all cursor-pointer">
+                                    Update
                                 </button>
                             </td>
                         </tr>

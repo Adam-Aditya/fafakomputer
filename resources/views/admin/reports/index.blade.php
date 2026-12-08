@@ -24,11 +24,23 @@
 
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status</label>
+                @php
+                    $reportStatusOptions = [
+                        'pending' => 'Menunggu Unit',
+                        'picked_up' => 'Dijemput Kurir',
+                        'diagnosing' => 'Diagnostik',
+                        'in_progress' => 'Pengerjaan',
+                        'testing_qc' => 'Testing & QC',
+                        'waiting_payment' => 'Menunggu Pembayaran',
+                        'completed' => 'Selesai',
+                        'cancelled' => 'Dibatalkan',
+                    ];
+                @endphp
                 <select name="status"
                         class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
                     <option value="all" @selected(request('status', 'all') === 'all')>Semua</option>
-                    @foreach (['pending', 'picked_up', 'diagnosing', 'in_progress', 'testing_qc', 'completed', 'cancelled'] as $st)
-                        <option value="{{ $st }}" @selected(request('status') === $st)>{{ $st }}</option>
+                    @foreach ($reportStatusOptions as $stKey => $stLabel)
+                        <option value="{{ $stKey }}" @selected(request('status') === $stKey)>{{ $stLabel }}</option>
                     @endforeach
                 </select>
             </div>
@@ -63,7 +75,9 @@
             <p class="text-3xl font-extrabold tracking-tight text-[#0A1120] mt-2">{{ number_format($totalBooking, 0, ',', '.') }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Total Pendapatan</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                {{ request('status', 'all') === 'all' ? 'Total Pendapatan (Selesai)' : 'Total Nominal Filter' }}
+            </p>
             <p class="text-3xl font-extrabold tracking-tight text-[#0A1120] mt-2">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</p>
         </div>
     </div>
@@ -74,41 +88,54 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                        <th class="py-3.5 px-5">No</th>
-                        <th class="py-3.5 px-4">Kode Booking</th>
-                        <th class="py-3.5 px-4">Pelanggan</th>
-                        <th class="py-3.5 px-4">Layanan / Part</th>
-                        <th class="py-3.5 px-4">Metode</th>
-                        <th class="py-3.5 px-4">Total</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-5 text-right">Tanggal</th>
+                        <th class="py-3 px-3">No</th>
+                        <th class="py-3 px-3">Kode Booking</th>
+                        <th class="py-3 px-3">Pelanggan</th>
+                        <th class="py-3 px-3">Layanan / Part</th>
+                        <th class="py-3 px-3">Metode</th>
+                        <th class="py-3 px-3">Total</th>
+                        <th class="py-3 px-3">Status</th>
+                        <th class="py-3 px-3 text-right">Tanggal</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    @php
+                        $reportStatusBadgeMap = [
+                            'pending' => ['Menunggu Unit', 'bg-slate-100 text-slate-700'],
+                            'picked_up' => ['Dijemput Kurir', 'bg-blue-50 text-[#1D4ED8]'],
+                            'diagnosing' => ['Diagnostik', 'bg-indigo-50 text-indigo-700'],
+                            'in_progress' => ['Pengerjaan', 'bg-amber-50 text-amber-700'],
+                            'testing_qc' => ['Testing & QC', 'bg-purple-50 text-purple-700'],
+                            'waiting_payment' => ['Menunggu Pembayaran', 'bg-orange-50 text-orange-700'],
+                            'completed' => ['Selesai', 'bg-emerald-50 text-[#10B981]'],
+                            'cancelled' => ['Dibatalkan', 'bg-rose-50 text-rose-600'],
+                        ];
+                    @endphp
                     @forelse ($bookings as $index => $booking)
                         @php
                             $itemNames = $booking->bookingItems->pluck('item_name_snapshot')->implode(', ');
+                            [$stLabel, $stClass] = $reportStatusBadgeMap[$booking->status] ?? [$booking->status, 'bg-slate-100 text-slate-700'];
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3.5 px-5 font-semibold text-slate-500">{{ $bookings->firstItem() + $index }}</td>
-                            <td class="py-3.5 px-4 font-bold text-[#0A1120] whitespace-nowrap">{{ $booking->ticket_code }}</td>
-                            <td class="py-3.5 px-4">
+                            <td class="py-3 px-3 font-semibold text-slate-500">{{ $bookings->firstItem() + $index }}</td>
+                            <td class="py-3 px-3 font-bold text-[#0A1120] whitespace-nowrap">{{ $booking->ticket_code }}</td>
+                            <td class="py-3 px-3">
                                 <span class="font-semibold text-[#0A1120]">{{ $booking->customer_name }}</span>
                                 <span class="text-[11px] text-[#64748B] ml-1">({{ $booking->isGuest() ? 'Guest' : 'Member' }})</span>
                             </td>
-                            <td class="py-3.5 px-4 max-w-[220px] truncate text-slate-700">{{ $itemNames ?: $booking->laptop_brand_series }}</td>
-                            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-700">
+                            <td class="py-3 px-3 max-w-[180px] truncate text-slate-700">{{ $itemNames ?: $booking->laptop_brand_series }}</td>
+                            <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-700">
                                 {{ $booking->delivery_method === 'pickup_courier' ? 'Kurir fafakomputer' : 'Kirim Mandiri' }}
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap font-bold text-[#0A1120]">
+                            <td class="py-3 px-3 whitespace-nowrap font-bold text-[#0A1120]">
                                 Rp {{ number_format($booking->total_price, 0, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $booking->status === 'completed' ? 'bg-emerald-50 text-[#10B981]' : 'bg-slate-100 text-slate-700' }}">
-                                    {{ $booking->status }}
+                            <td class="py-3 px-3 whitespace-nowrap">
+                                <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $stClass }}">
+                                    {{ $stLabel }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-5 text-right whitespace-nowrap text-xs text-[#64748B]">
+                            <td class="py-3 px-3 text-right whitespace-nowrap text-xs text-[#64748B]">
                                 {{ $booking->created_at?->locale('id')->translatedFormat('d M Y') }}
                             </td>
                         </tr>
