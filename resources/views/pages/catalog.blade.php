@@ -430,9 +430,9 @@
                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold">
                             <span>Buka Google Maps</span> <span>↗</span>
                         </a>
-                        <a href="https://wa.me/62895365035256?text=Halo%20kurir%20fafakomputer%2C%20saya%20ingin%20koordinasi%20pesanan%20katalog." target="_blank" rel="noopener noreferrer"
+                        <a href="https://wa.me/62895365035256?text=Halo%20admin%20fafakomputer%2C%20saya%20ingin%20koordinasi%20pesanan%20katalog." target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                            <span>Hubungi Kurir</span> <span>↗</span>
+                            <span>Hubungi Admin</span> <span>↗</span>
                         </a>
                     </div>
                 </div>

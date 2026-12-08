@@ -664,9 +664,9 @@
                             <span>Buka Google Maps</span>
                             <span class="text-xs">↗</span>
                         </a>
-                        <a href="https://wa.me/62895365035256?text=Halo%20kurir%20fafakomputer%2C%20saya%20ingin%20koordinasi%20pengiriman%20laptop%20saya." target="_blank" rel="noopener noreferrer"
+                        <a href="https://wa.me/62895365035256?text=Halo%20admin%20fafakomputer%2C%20saya%20ingin%20koordinasi%20pengiriman%20laptop%20saya." target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all whitespace-nowrap">
-                            <span>Hubungi Kurir</span>
+                            <span>Hubungi Admin</span>
                             <span class="text-xs">↗</span>
                         </a>
                     </div>
