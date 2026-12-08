@@ -340,12 +340,12 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
+                    <div id="priceMinWrapper">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Mulai (Rp) <span class="text-rose-500">*</span></label>
                         <input type="number" id="cat_price_min" name="price_min" min="0" required placeholder="250000"
                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                     </div>
-                    <div>
+                    <div id="priceMaxWrapper">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Maksimal (Opsional)</label>
                         <input type="number" id="cat_price_max" name="price_max" min="0" placeholder="350000"
                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
@@ -419,6 +419,18 @@
         }
     }
 
+    function togglePriceFieldsBySubcategories() {
+        const container = document.getElementById('subcategoriesContainer');
+        const hasSub = container && container.children.length > 0;
+        const minWrap = document.getElementById('priceMinWrapper');
+        const maxWrap = document.getElementById('priceMaxWrapper');
+        const minInput = document.getElementById('cat_price_min');
+
+        if (minWrap) minWrap.classList.toggle('hidden', hasSub);
+        if (maxWrap) maxWrap.classList.toggle('hidden', hasSub);
+        if (minInput) minInput.required = !hasSub;
+    }
+
     function addSubcategoryRow(data = { name: '', price: '', is_custom_price: false }) {
         const container = document.getElementById('subcategoriesContainer');
         const index = container.children.length;
@@ -445,10 +457,11 @@
                 <span class="text-[11px] text-slate-700 font-medium">Tergantung harga</span>
             </div>
             <div class="sm:col-span-1 text-right">
-                <button type="button" onclick="this.closest('.grid').remove()" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 cursor-pointer">&times;</button>
+                <button type="button" onclick="this.closest('.grid').remove(); togglePriceFieldsBySubcategories();" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 cursor-pointer">&times;</button>
             </div>
         `;
         container.appendChild(row);
+        togglePriceFieldsBySubcategories();
     }
 
     function openCatalogModal() {
@@ -462,6 +475,7 @@
         if (pt) pt.value = 'physical';
         document.getElementById('cat_active').checked = true;
         toggleStockField();
+        togglePriceFieldsBySubcategories();
         catalogModal.classList.remove('hidden');
         catalogModal.classList.add('flex');
     }
@@ -492,6 +506,7 @@
         }
 
         toggleStockField();
+        togglePriceFieldsBySubcategories();
         catalogModal.classList.remove('hidden');
         catalogModal.classList.add('flex');
     }
