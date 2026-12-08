@@ -25,14 +25,13 @@
                     <a href="{{ route('home') }}" class="text-2xl font-extrabold tracking-tight text-white inline-flex items-center">
                         <span>fafakomputer</span><span class="text-[#3B82F6]">.</span>
                     </a>
-                    <p class="text-xs text-slate-400 mt-1 font-medium">Member Loyalty &amp; Admin Panel</p>
                 </div>
             </div>
 
             <!-- Login Form -->
             <div class="p-8">
                 <h1 class="text-lg font-bold text-[#0A1120]">Masuk ke Akun Anda</h1>
-                <p class="text-xs text-[#64748B] mt-1 mb-6">Masuk sebagai Member Loyalty 5x atau Administrator.</p>
+                <p class="text-xs text-[#64748B] mt-1 mb-6">Masuk sebagai Member Loyalty 5x.</p>
 
                 @if ($errors->any())
                     <div class="mb-5 rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700 font-medium">

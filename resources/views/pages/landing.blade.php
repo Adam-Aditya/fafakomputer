@@ -352,19 +352,11 @@
                 </div>
 
                 <!-- Bottom WA Info & Action -->
-                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span class="text-slate-400 text-[11px]">Otomatis terhubung nomor WA</span>
-                    @auth
-                        <button type="button" onclick="openRepairModal()" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1 transition-colors cursor-pointer">
-                            <span>Klaim / Booking Servis</span>
-                            <span class="text-[10px]">↗</span>
-                        </button>
-                    @else
-                        <a href="{{ route('register') }}" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1 transition-colors">
-                            <span>Daftar Member</span>
-                            <span class="text-[10px]">↗</span>
-                        </a>
-                    @endauth
+                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center text-xs">
+                    <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700 hover:underline font-bold flex items-center gap-1 transition-colors">
+                        <span>Buat akun untuk mendapatkan Loyalty Stamp</span>
+                        <span class="text-[10px]">↗</span>
+                    </a>
                 </div>
 
             </div>

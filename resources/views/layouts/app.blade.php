@@ -72,7 +72,20 @@
 
                         <div id="user-menu-dropdown" class="hidden absolute right-0 mt-2.5 w-60 rounded-2xl bg-white border border-slate-200/90 shadow-xl py-2 z-50">
                             <div class="px-4 py-2.5 border-b border-slate-100">
-                                <p class="text-xs font-bold text-[#0A1120] truncate">{{ $user->name }}</p>
+                                @php
+                                    $tier = $user->member_tier ?: 'Basic Tier';
+                                    $tierClass = match ($tier) {
+                                        'Workstation' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        'Pro Gamer' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                        default => 'bg-blue-50 text-[#1D4ED8] border-blue-200',
+                                    };
+                                @endphp
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-bold text-[#0A1120] truncate">{{ $user->name }}</p>
+                                    @if ($user->role === 'customer')
+                                        <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border {{ $tierClass }}">{{ $tier }}</span>
+                                    @endif
+                                </div>
                                 <p class="text-[11px] text-slate-500 truncate">{{ $user->email }}</p>
                                 @if ($user->role === 'customer')
                                     <div class="mt-2 space-y-1.5">
