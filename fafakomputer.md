@@ -73,7 +73,7 @@ Desain yang Anda lampirkan mengusung gaya **Modern Tech Minimalist & Bento Grid*
    * **Kartu 2 (Biru Elektrik - Layanan Inti):** Menampilkan metrik besar `-18°C Penurunan Suhu Maksimal` dengan spesifikasi *Thermal Grizzly & Honeywell PTM7950* serta garansi suhu stabil 6 bulan.
    * **Kartu 3 (Putih Bersih - Gamifikasi Loyalti):** Menampilkan visualisasi **10x = 1 FREE Official Club** lengkap dengan bar titik-titik (*dot progress*) seperti `5/10`, `8/10`, hingga `10/10` (hijau) yang memotivasi pengunjung untuk membuat akun.
 5. **Social Proof / Metrics Bar:**
-   * Deretan 4 angka statistik: `1,500+ Laptop Berhasil Ditangani`, `99.2% Tingkat Kepuasan Pelanggan`, `30 Hari Garansi Servis & Part Penuh`, dan `10x = Free Loyalty Stamp Reward`.
+   * Deretan 4 angka statistik: `12+ Laptop Berhasil Ditangani`, `30 Hari Garansi Servis & Part Penuh`, dan `10x = Free Loyalty Stamp Reward`.
 6. **Split Section Katalog Layanan & Sparepart:**
    * Kiri: Judul *Solusi Lengkap & Katalog Sparepart Berkualitas* beserta tombol `Jelajahi Solusi ↗` (membuka halaman katalog penuh dengan filter).
    * Kanan: 2 Kartu *Preview* produk utama (`Penggantian Baterai Original` dan `Upgrade NVMe SSD & RAM DDR5`).
