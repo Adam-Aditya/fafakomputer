@@ -191,9 +191,9 @@
             <!-- Right Large Editorial Text -->
             <div class="lg:col-span-9">
                 <p class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 leading-[1.35]">
-                    Di fafakomputer, kami bukan sekadar memperbaiki laptop - kami mengembalikan performa optimalnya. Berdiri dengan standar teknisi laboratorium, bebas cemas dengan transparansi penuh & keuntungan loyalitas: 
+                    fafakomputer melayani perbaikan dan perawatan laptop dengan penjelasan proses dan biaya yang jelas. Kami membantu pelanggan memilih layanan sesuai kebutuhan, serta menyediakan program loyalitas:
                     <a href="#loyalty" class="text-blue-600 underline decoration-blue-500 decoration-2 underline-offset-4 hover:text-blue-700 transition-colors">
-                        5x Servis Gratis 1x Perawatan Deep Clean
+                        5x servis, gratis 1x perawatan Deep Clean
                     </a>.
                 </p>
             </div>
@@ -436,7 +436,7 @@
         <div class="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-200/80 shadow-sm p-8 sm:p-12 lg:p-14 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
             <div class="max-w-2xl">
                 <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-slate-200/70 text-slate-800 text-xs font-semibold mb-4">
-                    Katalog Layanan
+                    Katalog
                 </span>
 
                 <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-tight">
@@ -444,7 +444,7 @@
                 </h2>
 
                 <p class="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                    Mulai dari ganti baterai original, upgrade RAM &amp; SSD NVMe, reballing chipset GPU, pembersihan total sistem pendingin, hingga penanganan laptop kena cairan.
+                    Lihat pilihan layanan dan sparepart laptop yang tersedia. Kami siap membantu jika Anda ingin bertanya sebelum memilih.
                 </p>
             </div>
 

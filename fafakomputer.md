@@ -67,7 +67,7 @@ Desain yang Anda lampirkan mengusung gaya **Modern Tech Minimalist & Bento Grid*
    * Tombol tengah berbingkai tipis (*glassmorphism*): `Cek Diagnostik & Konsultasi`.
    * Bagian bawah Hero: Kiri menampilkan *badge* `FK | LAB | PRO - Ditangani Teknisi Bersertifikat (Peralatan ESD-Safe & Lab Standar)`, kanan menampilkan tautan cepat sosial media (`Instagram ↗`, `WhatsApp ↗`, `TikTok ↗`).
 3. **Editorial Statement Section:**
-   * Terdiri dari *pill badge* `Tentang fafakomputer` di sebelah kiri dan paragraf pernyataan misi berukuran besar di sebelah kanan, dengan penekanan teks bergaris bawah warna biru pada kalimat **`10x Servis Gratis 1x Perawatan Deep Clean`**.
+   * Terdiri dari *pill badge* `Tentang fafakomputer` di sebelah kiri dan deskripsi singkat bergaya UMKM tentang layanan perbaikan laptop, proses dan biaya yang jelas, serta program **`5x servis, gratis 1x perawatan Deep Clean`** sebagai tautan ke bagian loyalitas.
 4. **3-Column Bento Grid (Nilai Jual Utama):**
    * **Kartu 1 (Gelap - Logistik):** Menjelaskan *Layanan Antar-Jemput & On-Site Pickup* dengan *safe-box* anti-statis dan *badge* indikator biru `Mode Antar-Jemput: Aktif`.
    * **Kartu 2 (Biru Elektrik - Layanan Inti):** Menampilkan metrik besar `-18°C Penurunan Suhu Maksimal` dengan spesifikasi *Thermal Grizzly & Honeywell PTM7950* serta garansi suhu stabil 6 bulan.
@@ -75,7 +75,7 @@ Desain yang Anda lampirkan mengusung gaya **Modern Tech Minimalist & Bento Grid*
 5. **Social Proof / Metrics Bar:**
    * Deretan 3 angka statistik: `10+ Laptop Berhasil Ditangani`, `7 Hari Garansi Servis & Part Penuh`, dan `5× = Free Loyalty Stamp Reward`.
 6. **Split Section Katalog Layanan & Sparepart:**
-   * Kiri: Judul *Solusi Lengkap & Katalog Sparepart Berkualitas* beserta tombol `Jelajahi Solusi ↗` (membuka halaman katalog penuh dengan filter).
+   * Kiri: Label `Katalog`, judul *Solusi Lengkap & Katalog Sparepart Berkualitas*, dan deskripsi singkat yang mengajak pelanggan melihat layanan serta sparepart yang tersedia, beserta tombol `Jelajahi Solusi ↗` (membuka halaman katalog penuh dengan filter).
    * Kanan: 2 Kartu *Preview* produk utama (`Penggantian Baterai Original` dan `Upgrade NVMe SSD & RAM DDR5`).
 7. **Bottom Dark CTA Banner & Minimal Footer:**
    * Banner gelap membulat *"Siap Maksimalkan Laptop Anda Hari Ini?"* dengan tombol putih kontras `Chat Teknisi Sekarang ↗`.
