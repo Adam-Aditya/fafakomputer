@@ -246,40 +246,61 @@
             </div>
 
 
-            <!-- KARTU 2 (TENGAH): DEEP CLEAN & REPASTA MASTER (ELECTRIC BLUE) -->
+            <!-- KARTU 2 (TENGAH): VOUCHER AKTIF (ELECTRIC BLUE) -->
             <div class="bg-gradient-to-br from-[#1E40AF] via-[#1D4ED8] to-[#172554] text-white rounded-3xl p-7 sm:p-8 flex flex-col justify-between shadow-xl relative overflow-hidden border border-blue-400/30">
                 
                 <div class="relative z-10 flex flex-col items-center text-center">
                     <!-- Top Pill Tag -->
                     <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-900/60 border border-blue-300/30 text-[11px] font-semibold text-blue-100">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-300"></span>
-                        <span>Deep Clean & Repasta Master</span>
+                        <span>Voucher yang Tersedia</span>
                     </div>
 
-                    <!-- Large Highlight Temp Drop Box -->
-                    <div class="w-full my-6 py-6 px-4 rounded-2xl bg-blue-800/40 border border-blue-400/20 backdrop-blur-sm text-center">
-                        <div class="text-4xl sm:text-5xl font-black tracking-tight text-white">
-                            -18°C
+                    @if (($activeVouchers ?? collect())->isNotEmpty())
+                        <div class="w-full my-5 space-y-2.5">
+                            @foreach ($activeVouchers as $voucher)
+                                <div class="rounded-2xl bg-blue-800/40 border border-blue-400/20 backdrop-blur-sm px-4 py-3 text-left">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <span class="text-sm sm:text-base font-black tracking-widest text-white">{{ $voucher->code }}</span>
+                                        <span class="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-black text-blue-100">
+                                            @if ($voucher->discount_type === 'percent')
+                                                {{ rtrim(rtrim(number_format((float) $voucher->discount_value, 2, '.', ''), '0'), '.') }}%
+                                            @else
+                                                Rp {{ number_format((float) $voucher->discount_value, 0, ',', '.') }}
+                                            @endif
+                                        </span>
+                                    </div>
+                                    <p class="mt-1.5 text-[10px] sm:text-[11px] text-blue-100/80">
+                                        @if ((float) $voucher->min_purchase > 0)
+                                            Min. belanja Rp {{ number_format((float) $voucher->min_purchase, 0, ',', '.') }}
+                                        @else
+                                            Tanpa minimum belanja
+                                        @endif
+                                        @if ($voucher->expires_at)
+                                            · Berlaku s.d. {{ $voucher->expires_at->format('d M Y') }}
+                                        @endif
+                                    </p>
+                                </div>
+                            @endforeach
                         </div>
-                        <p class="text-[11px] sm:text-xs text-blue-200 font-medium mt-1 uppercase tracking-wider">
-                            Penurunan Suhu Maksimal
-                        </p>
-                    </div>
-
-                    <!-- Title & Details -->
-                    <h3 class="text-lg font-bold text-white tracking-tight">
-                        Thermal Grizzly & Honeywell PTM7950
-                    </h3>
-                    <p class="mt-2 text-xs text-blue-100/90 leading-relaxed font-normal">
-                        Menggunakan senyawa termal standar kompetisi industri tanpa risiko korosi komponen.
-                    </p>
+                    @else
+                        <div class="w-full my-6 py-7 px-4 rounded-2xl bg-blue-800/40 border border-blue-400/20 backdrop-blur-sm text-center">
+                            <div class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                                Belum Ada Voucher
+                            </div>
+                            <p class="mt-2 text-[11px] sm:text-xs text-blue-200 font-medium">
+                                Voucher diskon aktif akan muncul di sini.
+                            </p>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Bottom Highlight -->
                 <div class="mt-6 pt-4 border-t border-blue-400/20 text-center">
-                    <span class="text-xs font-semibold text-blue-200">
-                        Performa Termal Optimal &amp; Stabil
-                    </span>
+                    <a href="{{ route('catalog.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white transition-colors">
+                        <span>Belanja dengan Voucher</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
                 </div>
             </div>
 
