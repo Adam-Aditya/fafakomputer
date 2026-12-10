@@ -395,24 +395,15 @@
             BUKTI NYATA KUALITAS PERBAIKAN
         </p>
 
-        <!-- 4 Stats Columns -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center max-w-5xl mx-auto">
+        <!-- 3 Stats Columns -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-center max-w-5xl mx-auto">
             
             <div class="p-4">
                 <div class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-                    1,500+
+                    10+
                 </div>
                 <div class="mt-1.5 text-xs sm:text-sm text-slate-500 font-medium">
                     Laptop Berhasil Ditangani
-                </div>
-            </div>
-
-            <div class="p-4">
-                <div class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900">
-                    99.2%
-                </div>
-                <div class="mt-1.5 text-xs sm:text-sm text-slate-500 font-medium">
-                    Tingkat Kepuasan Pelanggan
                 </div>
             </div>
 
