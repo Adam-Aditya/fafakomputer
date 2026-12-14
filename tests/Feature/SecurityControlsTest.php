@@ -79,26 +79,23 @@ class SecurityControlsTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    // [6.15] Password yang pernah bocor ditolak (HIBP di-mock)
-    public function test_registration_rejects_breached_password(): void
+    // [6.15] Pemeriksaan password bocor (HaveIBeenPwned) sengaja tidak dipakai:
+    // tidak ada request ke layanan luar saat membuat password.
+    public function test_password_rules_do_not_call_external_breach_service(): void
     {
-        config()->set('security.password.check_breached', true);
-        \Illuminate\Support\Facades\Http::fake([
-            'api.pwnedpasswords.com/*' => \Illuminate\Support\Facades\Http::response(
-                // suffix SHA1 dari "Password1234" (tanpa 5 karakter awal) dengan hitungan 999
-                strtoupper(substr(sha1('Password1234'), 5)).':999', 200
-            ),
-        ]);
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
 
         $this->post(route('register.submit'), [
             'privacy_consent' => '1',
-            'name' => 'Uji Bocor',
-            'username' => 'ujibocor',
-            'email' => 'bocor@example.com',
+            'name' => 'Uji Bebas',
+            'username' => 'ujibebas',
+            'email' => 'bebas@example.com',
             'phone_wa' => '081200002222',
             'password' => 'Password1234',
             'password_confirmation' => 'Password1234',
-        ])->assertSessionHasErrors(['password' => 'Password ini pernah muncul dalam kebocoran data publik. Gunakan password lain.']);
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['username' => 'ujibebas']);
     }
 
     // [6.15] Admin wajib setup 2FA sebelum bisa masuk panel

@@ -47,7 +47,7 @@ Platform: PHP 8.2+ (produksi: runtime `vercel-php`), Laravel 12, PostgreSQL (Sup
 | Indeks KAMI | Kontrol | Implementasi |
 |---|---|---|
 | 5.15, 6.15 | Tanpa kredensial bawaan | Akun admin awal dibuat `AdminUserSeeder` dari env (`ADMIN_*`); password admin/member bawaan yang pernah ada di riwayat git dinonaktifkan oleh migration |
-| 6.15 | Password kuat | Min. 10 karakter, huruf besar+kecil, angka, ditolak bila ada di database kebocoran (HaveIBeenPwned, k-anonymity) — `PasswordPolicy` |
+| 6.15 | Password kuat | Min. 10 karakter, huruf besar+kecil, angka — `PasswordPolicy` |
 | 6.15 | 2FA wajib panel admin | TOTP (RFC 6238) untuk role `admin` & `technician`, recovery code sekali pakai, proteksi replay, secret terenkripsi |
 | 6.15 | Reset password aman | Password acak 14 karakter, tampil sekali ke admin, member wajib ganti saat login |
 | 6.16 | Rate limit & lockout | 5x gagal → kunci 15 menit (login admin/member, verifikasi 2FA, form tracking) + throttle per IP; disimpan di store `database` agar berlaku di serverless |
@@ -159,6 +159,6 @@ dipicu oleh `vercel.json` → `crons` ke `/internal/cron/retention` (wajib heade
 
 - `style-src` CSP masih mengizinkan `'unsafe-inline'` (atribut `style=` di view). Tidak bisa mengeksekusi script; dapat diperketat setelah atribut style dipindah ke kelas.
 - Form tracking memakai GET sehingga kode tiket & nomor WA muncul di URL/riwayat peramban; kebocoran ke situs lain dicegah `Referrer-Policy: same-origin`.
-- Pemeriksaan password bocor bergantung pada API HaveIBeenPwned; bila API tidak dapat dihubungi, pemeriksaan dilewati (aturan panjang/kompleksitas tetap berlaku).
+- Password tidak diperiksa terhadap daftar password bocor (HaveIBeenPwned) atas keputusan pemilik sistem; yang berlaku hanya aturan panjang & kompleksitas. Risiko password umum (mis. `Password1234`) dimitigasi oleh 2FA wajib untuk staf dan lockout 5x gagal.
 - Advisory `PKSA-dsy9-9bhh-pkx6` (`laravel/pint`, alat format dev, tidak di-deploy) dikecualikan di `composer.json` karena versi perbaikannya membutuhkan PHP 8.3. Hapus pengecualian setelah PHP lokal ≥ 8.3.
 - GitHub Actions direferensikan dengan tag versi mayor (`@v4`), bukan hash commit.

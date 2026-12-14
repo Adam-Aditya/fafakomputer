@@ -62,20 +62,13 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * [Indeks KAMI 6.15] Kebijakan password: min. 10 karakter, huruf besar &
-     * kecil, angka, dan tidak terdaftar di database kebocoran (HaveIBeenPwned,
-     * k-anonymity: hanya 5 karakter awal hash SHA-1 yang dikirim).
+     * kecil, dan angka.
      */
     private function configurePasswordPolicy(): void
     {
-        Password::defaults(function () {
-            $rule = Password::min(config('security.password.min_length'))
-                ->mixedCase()
-                ->numbers();
-
-            return config('security.password.check_breached')
-                ? $rule->uncompromised()
-                : $rule;
-        });
+        Password::defaults(fn () => Password::min(config('security.password.min_length'))
+            ->mixedCase()
+            ->numbers());
     }
 
     /**

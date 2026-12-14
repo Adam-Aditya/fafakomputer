@@ -31,7 +31,6 @@ class PasswordPolicy
             "{$field}.min" => "Password minimal {$min} karakter.",
             "{$field}.password.mixed" => 'Password wajib memuat huruf besar dan huruf kecil.',
             "{$field}.password.numbers" => 'Password wajib memuat minimal satu angka.',
-            "{$field}.password.uncompromised" => 'Password ini pernah muncul dalam kebocoran data publik. Gunakan password lain.',
         ];
     }
 
@@ -51,6 +50,6 @@ class PasswordPolicy
     {
         $min = (int) config('security.password.min_length');
 
-        return "Min. {$min} karakter, kombinasi huruf besar, huruf kecil, dan angka. Password yang pernah bocor di internet akan ditolak.";
+        return "Min. {$min} karakter, kombinasi huruf besar, huruf kecil, dan angka.";
     }
 }

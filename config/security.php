@@ -37,7 +37,6 @@ return [
     // [6.15] Kebijakan password (dipakai lewat Password::defaults()).
     'password' => [
         'min_length' => (int) env('SECURITY_PASSWORD_MIN', 10),
-        'check_breached' => (bool) env('SECURITY_PASSWORD_CHECK_BREACHED', true),
     ],
 
     // [6.15] 2FA (TOTP, RFC 6238) wajib untuk role panel admin.
