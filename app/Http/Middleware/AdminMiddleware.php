@@ -17,7 +17,18 @@ class AdminMiddleware
             return redirect()->route('admin.login');
         }
 
-        if (!in_array(auth()->user()->role, ['admin', 'technician'], true)) {
+        // [Indeks KAMI 5.16] Sesi milik akun yang baru dinonaktifkan langsung diputus.
+        if (auth()->user()->isDeactivated()) {
+            auth()->guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('admin.login')
+                ->withErrors(['login' => 'Akun ini sudah dinonaktifkan. Hubungi admin fafakomputer.']);
+        }
+
+        // Hak akses per fitur (admin vs technician) diatur lewat Gate di AppServiceProvider.
+        if (! auth()->user()->isStaff()) {
             abort(403, 'Akses ditolak. Halaman ini khusus Administrator & Teknisi fafakomputer.');
         }
 

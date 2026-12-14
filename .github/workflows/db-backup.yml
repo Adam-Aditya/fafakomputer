@@ -1,0 +1,52 @@
+# [Indeks KAMI 4.10 / 5.20 / 6.6] Backup harian database Supabase (terenkripsi).
+# Secret repo yang wajib diisi (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     postgresql://...:5432/postgres (session pooler / direct, BUKAN port 6543)
+#   BACKUP_PASSPHRASE   passphrase enkripsi GPG (simpan juga di password manager pemilik)
+name: Database Backup
+
+on:
+  schedule:
+    - cron: '30 18 * * *'   # 01:30 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang PostgreSQL client 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Backup & enkripsi
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_DIR: ${{ runner.temp }}/backups
+        run: ./scripts/db-backup.sh
+
+      - name: Uji backup dapat dipulihkan (dekripsi + pg_restore --list)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: ./scripts/db-restore.sh "$(ls ${{ runner.temp }}/backups/*.dump.gpg | head -n1)" --verify
+
+      - name: Simpan artefak (terenkripsi, 30 hari)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/backups/
+          retention-days: 30
+          if-no-files-found: error

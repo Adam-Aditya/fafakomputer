@@ -2,6 +2,11 @@
 
 return [
 
+    // [Indeks KAMI 7.15] Rahasia pemicu Vercel Cron (/internal/cron/retention).
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

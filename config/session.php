@@ -47,7 +47,8 @@ return [
     |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    // [Indeks KAMI 6.17] Isi session selalu dienkripsi (APP_KEY).
+    'encrypt' => env('SESSION_ENCRYPT', true),
 
     /*
     |--------------------------------------------------------------------------
@@ -169,7 +170,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // [Indeks KAMI 6.17] Cookie hanya dikirim lewat HTTPS. Default aktif di production;
+    // set SESSION_SECURE_COOKIE=false hanya untuk pengembangan lokal via http://.
+    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV', 'production') === 'production'),
 
     /*
     |--------------------------------------------------------------------------
@@ -182,7 +185,8 @@ return [
     |
     */
 
-    'http_only' => env('SESSION_HTTP_ONLY', true),
+    // [Indeks KAMI 6.17] Cookie session tidak bisa dibaca JavaScript (mitigasi pencurian via XSS).
+    'http_only' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -199,7 +203,8 @@ return [
     |
     */
 
-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+    // [Indeks KAMI 6.17] Strict: cookie session tidak ikut pada request lintas situs (mitigasi CSRF).
+    'same_site' => env('SESSION_SAME_SITE', 'strict'),
 
     /*
     |--------------------------------------------------------------------------

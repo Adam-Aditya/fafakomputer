@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Security\BruteForceGuard;
+use App\Support\Security\PasswordPolicy;
+use App\Support\Security\TwoFactor;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,36 +42,63 @@ class AuthController extends Controller
             $loginValue = strtolower($loginValue);
         }
 
-        // Pastikan akun admin default tersedia jika database baru (mis. Supabase) belum di-seed
-        if ($loginField === 'username' && $loginValue === 'admin' && !User::where('username', 'admin')->exists()) {
-            User::updateOrCreate(
-                ['email' => 'admin@fafakomputer.com'],
-                [
-                    'name' => 'Fafa Admin Master',
-                    'username' => 'admin',
-                    'phone_wa' => '081234567890',
-                    'password' => Hash::make('password'),
-                    'role' => 'admin',
-                    'service_stamp_count' => 5,
-                    'free_service_voucher' => 1,
-                    'member_tier' => 'Workstation',
-                ]
-            );
-        }
+        // [Indeks KAMI 6.16] Tolak lebih awal bila akun+IP ini sedang terkunci.
+        $guard = BruteForceGuard::forLogin();
+        $guard->ensureNotLocked($request, $loginValue);
 
-        if (Auth::attempt([$loginField => $loginValue, 'password' => $validated['password']], $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        $credentials = [$loginField => $loginValue, 'password' => $validated['password']];
 
-            if (in_array(Auth::user()->role, ['admin', 'technician'], true)) {
-                return redirect()->intended(route('admin.dashboard'));
+        if (Auth::validate($credentials)) {
+            /** @var User $user */
+            $user = Auth::getLastAttempted();
+            $guard->clear($request, $loginValue);
+
+            // [Indeks KAMI 5.16] Akun staf yang dinonaktifkan tidak boleh login.
+            if ($user->isDeactivated()) {
+                event(new Failed('web', $user, ['login' => $loginValue, 'deactivated' => true]));
+
+                return back()->withErrors([
+                    'login' => 'Akun ini sudah dinonaktifkan. Hubungi admin fafakomputer.',
+                ])->onlyInput('login');
             }
 
-            return redirect()->route('home');
+            // [Indeks KAMI 6.15] Akun panel admin wajib lulus 2FA sebelum benar-benar login.
+            if ($user->requiresTwoFactor()) {
+                $request->session()->regenerate();
+                $request->session()->put([
+                    TwoFactor::SESSION_PENDING_USER => $user->getKey(),
+                    TwoFactor::SESSION_PENDING_REMEMBER => $request->boolean('remember'),
+                    TwoFactor::SESSION_PENDING_AT => now()->timestamp,
+                ]);
+
+                return redirect()->route(
+                    $user->hasTwoFactorEnabled() ? 'admin.two-factor.challenge' : 'admin.two-factor.setup'
+                );
+            }
+
+            Auth::login($user, $request->boolean('remember'));
+            $request->session()->regenerate();
+
+            return $this->redirectAfterLogin($user);
         }
+
+        event(new Failed('web', Auth::getLastAttempted(), $credentials));
+
+        // Catat kegagalan; percobaan ke-5 memicu lockout + event Lockout.
+        $guard->hit($request, $loginValue);
 
         return back()->withErrors([
             'login' => 'Email/username atau password tidak sesuai.',
         ])->onlyInput('login');
+    }
+
+    public static function redirectAfterLogin(User $user): RedirectResponse
+    {
+        if ($user->isStaff()) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        return redirect()->route('home');
     }
 
     public function showRegisterForm(): View|RedirectResponse
@@ -89,15 +120,17 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:50', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone_wa' => ['required', 'string', 'max:20', 'unique:users,phone_wa'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'phone_wa' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9\s\-]{6,22}$/', 'unique:users,phone_wa'],
+            'password' => PasswordPolicy::rules(),
+            'privacy_consent' => ['accepted'], // [5.14 / 7.10] persetujuan PDP wajib
         ], [
+            'privacy_consent.accepted' => 'Anda perlu menyetujui Kebijakan Privasi untuk melanjutkan.',
             'username.unique' => 'Username ini sudah digunakan.',
             'username.alpha_dash' => 'Username hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'phone_wa.unique' => 'Nomor WhatsApp ini sudah terdaftar.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'password.min' => 'Password minimal 8 karakter.',
+            'phone_wa.regex' => 'Nomor WhatsApp hanya boleh berisi angka (boleh diawali +).',
+            ...PasswordPolicy::messages(),
         ]);
 
         $user = User::create([
@@ -111,6 +144,10 @@ class AuthController extends Controller
             'free_service_voucher' => 0,
             'member_tier' => 'Basic Tier',
         ]);
+        $user->forceFill([
+            'privacy_consent_at' => now(),
+            'privacy_policy_version' => config('security.privacy.policy_version'),
+        ])->save();
 
         Auth::login($user);
         $request->session()->regenerate();

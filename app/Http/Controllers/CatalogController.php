@@ -8,6 +8,7 @@ use App\Models\CatalogItem;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Support\TicketCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -133,9 +134,10 @@ class CatalogController extends Controller
             'voucher_code' => ['nullable', 'string', 'max:50'],
             'use_free_voucher' => ['nullable', 'boolean'],
             'customer_name' => ['required', 'string', 'max:255'],
-            'customer_wa' => ['required', 'string', 'max:25'],
+            'customer_wa' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9][0-9\s\-]{6,22}$/'], // [6.26] hanya format nomor telepon
             'payment_method' => ['nullable', 'in:transfer_qris,cod_courier,pay_at_workshop'],
             'customer_notes' => ['nullable', 'string', 'max:2000'],
+            'privacy_consent' => ['accepted'], // [5.14 / 7.10] persetujuan PDP wajib
         ];
 
         if (!$isDigital) {
@@ -156,6 +158,8 @@ class CatalogController extends Controller
 
         $validated = $request->validate($rules, [
             'pickup_address.required_if' => 'Alamat penjemputan/pengantaran wajib diisi jika memilih Kurir fafakomputer.',
+            'privacy_consent.accepted' => 'Anda perlu menyetujui Kebijakan Privasi untuk melanjutkan.',
+            'customer_wa.regex' => 'Nomor WhatsApp hanya boleh berisi angka (boleh diawali +).',
         ]);
 
         if (!$isDigital && $validated['delivery_method'] === 'pickup_courier' && !SiteSetting::getBool('pickup_service_enabled', true)) {
@@ -224,13 +228,8 @@ class CatalogController extends Controller
 
             $totalPrice = max(0, $subtotal - $discount);
 
-            $prefix = 'ORD-' . now()->format('Ym') . '-';
-            $latestId = (Booking::where('ticket_code', 'like', 'ORD-%')->max('id') ?? 0) + 1;
-            $ticketCode = $prefix . str_pad((string) $latestId, 3, '0', STR_PAD_LEFT);
-            while (Booking::where('ticket_code', $ticketCode)->exists()) {
-                $latestId++;
-                $ticketCode = $prefix . str_pad((string) $latestId, 3, '0', STR_PAD_LEFT);
-            }
+            // [Indeks KAMI 6.30] Suffix acak, bukan nomor urut yang bisa ditebak.
+            $ticketCode = TicketCode::generate('ORD');
 
             $installLabel = match ($installOption) {
                 'with_installation' => 'Sekalian Pasang di Workshop',
@@ -280,6 +279,8 @@ class CatalogController extends Controller
                 ],
                 'is_using_free_voucher' => $useFreeVoucher,
                 'total_price' => $totalPrice,
+                'privacy_consent_at' => now(),
+                'privacy_policy_version' => config('security.privacy.policy_version'),
             ]);
 
             BookingItem::create([
@@ -297,7 +298,7 @@ class CatalogController extends Controller
             return $booking;
         });
 
-        $formattedTotal = number_format($booking->total_price, 0, ',', '.');
+        $formattedTotal = number_format((float) $booking->total_price, 0, ',', '.');
         $productTypeLabel = $isDigital ? 'Produk Digital' : 'Produk Fisik';
         $paymentLabel = $booking->initial_condition_notes['payment_method'] ?? 'Transfer Bank / QRIS (via WhatsApp)';
         $discountAmount = (float) ($booking->initial_condition_notes['discount_amount'] ?? 0);

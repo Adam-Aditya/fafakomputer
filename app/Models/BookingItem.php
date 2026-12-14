@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $item_name_snapshot
+ * @property string $agreed_price
+ * @property \Illuminate\Support\Carbon|null $warranty_until
+ */
 class BookingItem extends Model
 {
     use HasFactory;
@@ -31,6 +36,7 @@ class BookingItem extends Model
     /**
      * Tiket booking induk.
      */
+    /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
@@ -39,6 +45,7 @@ class BookingItem extends Model
     /**
      * Master katalog layanan / spare part terkait.
      */
+    /** @return BelongsTo<CatalogItem, $this> */
     public function catalogItem(): BelongsTo
     {
         return $this->belongsTo(CatalogItem::class);

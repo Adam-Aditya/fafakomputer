@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\CatalogItem;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class FafaKomputerSeeder extends Seeder
 {
@@ -81,20 +80,7 @@ class FafaKomputerSeeder extends Seeder
             );
         }
 
-        // Akun Administrator & Teknisi Contoh
-        User::updateOrCreate(
-            ['email' => 'admin@fafakomputer.com'],
-            [
-                'name' => 'Fafa Admin Master',
-                'username' => 'admin',
-                'phone_wa' => '081234567890',
-                'password' => Hash::make('password'),
-                'role' => 'admin',
-                'service_stamp_count' => 5,
-                'free_service_voucher' => 1,
-                'member_tier' => 'Workstation',
-            ]
-        );
+        // Akun admin TIDAK lagi dibuat di sini (lihat AdminUserSeeder, kredensial dari env).
 
         // Hapus akun dummy contoh jika masih ada
         User::where('email', 'member@fafakomputer.com')->delete();

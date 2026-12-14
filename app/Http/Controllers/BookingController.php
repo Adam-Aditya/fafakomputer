@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\CatalogItem;
 use App\Models\SiteSetting;
+use App\Support\TicketCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class BookingController extends Controller
     {
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
-            'customer_wa' => ['required', 'string', 'max:25'],
+            'customer_wa' => ['required', 'string', 'max:25', 'regex:/^\+?[0-9][0-9\s\-]{6,22}$/'], // [6.26] hanya format nomor telepon
             'laptop_brand_series' => ['required', 'string', 'max:255'],
             'catalog_item_id' => ['nullable', 'exists:catalog_items,id'],
             'delivery_method' => ['required', 'in:pickup_courier,drop_off_delivery'],
@@ -55,8 +56,11 @@ class BookingController extends Controller
             'battery_note' => ['nullable', 'string', 'max:255'],
             'use_free_voucher' => ['nullable', 'boolean'],
             'customer_notes' => ['nullable', 'string', 'max:2000'],
+            'privacy_consent' => ['accepted'], // [5.14 / 7.10] persetujuan PDP wajib
         ], [
+            'privacy_consent.accepted' => 'Anda perlu menyetujui Kebijakan Privasi untuk melanjutkan.',
             'pickup_address.required_if' => 'Alamat penjemputan wajib diisi jika memilih Kurir fafakomputer.',
+            'customer_wa.regex' => 'Nomor WhatsApp hanya boleh berisi angka (boleh diawali +).',
         ]);
 
         if ($validated['delivery_method'] === 'pickup_courier' && !SiteSetting::getBool('pickup_service_enabled', true)) {
@@ -78,13 +82,8 @@ class BookingController extends Controller
                 ]);
             }
 
-            $prefix = 'FK-' . now()->format('Ym') . '-';
-            $latestId = (Booking::max('id') ?? 0) + 1;
-            $ticketCode = $prefix . str_pad((string) $latestId, 3, '0', STR_PAD_LEFT);
-            while (Booking::where('ticket_code', $ticketCode)->exists()) {
-                $latestId++;
-                $ticketCode = $prefix . str_pad((string) $latestId, 3, '0', STR_PAD_LEFT);
-            }
+            // [Indeks KAMI 6.30] Suffix acak, bukan nomor urut yang bisa ditebak.
+            $ticketCode = TicketCode::generate('FK');
 
             $catalogItem = !empty($validated['catalog_item_id'])
                 ? CatalogItem::find($validated['catalog_item_id'])
@@ -172,6 +171,8 @@ class BookingController extends Controller
                 ],
                 'is_using_free_voucher' => $useFreeVoucher,
                 'total_price' => $totalPrice,
+                'privacy_consent_at' => now(),
+                'privacy_policy_version' => config('security.privacy.policy_version'),
             ]);
 
             if ($catalogItem) {
@@ -188,7 +189,7 @@ class BookingController extends Controller
         });
 
         $booking->load('bookingItems');
-        $serviceName = $booking->bookingItems->first()?->item_name_snapshot ?? 'Diagnosa / Konsultasi Umum';
+        $serviceName = $booking->bookingItems->first()->item_name_snapshot ?? 'Diagnosa / Konsultasi Umum';
 
         return redirect()->route('home')
             ->with('booking_success', "Booking servis berhasil dibuat! Kode Tiket Anda: {$booking->ticket_code}")

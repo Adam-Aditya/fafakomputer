@@ -2,13 +2,20 @@
 
 namespace App\Models;
 
+use App\Support\Audit\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $price_min
+ * @property string|null $price_max
+ * @property array<int, array<string, mixed>>|null $subcategories
+ * @property bool $is_active
+ */
 class CatalogItem extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     protected $table = 'catalog_items';
 
@@ -46,6 +53,7 @@ class CatalogItem extends Model
     /**
      * Relasi ke transaksi booking yang menyertakan item/layanan ini.
      */
+    /** @return HasMany<BookingItem, $this> */
     public function bookingItems(): HasMany
     {
         return $this->hasMany(BookingItem::class);

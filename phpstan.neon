@@ -1,0 +1,11 @@
+# [Indeks KAMI 6.28] Static analysis (Larastan / PHPStan)
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - routes
+        - database
+        - config
+    level: 5

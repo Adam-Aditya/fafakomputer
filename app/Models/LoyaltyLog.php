@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Audit\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LoyaltyLog extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     protected $table = 'loyalty_logs';
 
@@ -30,6 +31,7 @@ class LoyaltyLog extends Model
     /**
      * Pengguna member yang memiliki riwayat mutasi stamp ini.
      */
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -38,6 +40,7 @@ class LoyaltyLog extends Model
     /**
      * Transaksi booking yang memicu perolehan/penggunaan stamp (bisa null jika penyesuaian manual).
      */
+    /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

@@ -57,7 +57,7 @@
                             <span id="copyTicketCode" class="text-base font-extrabold text-[#0A1120] tracking-wide">{{ $ticketInfo['ticket_code'] }}</span>
                         </div>
                         <button type="button"
-                                onclick="copyFieldText('{{ $ticketInfo['ticket_code'] }}', this)"
+                                data-click="copyFieldText" data-args="{{ json_encode([$ticketInfo['ticket_code'], '$el']) }}"
                                 class="px-3.5 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-bold transition-all shrink-0 cursor-pointer">
                             Salin
                         </button>
@@ -70,7 +70,7 @@
                             <span id="copyCustomerWa" class="text-base font-extrabold text-[#0A1120] tracking-wide">{{ $ticketInfo['customer_wa'] }}</span>
                         </div>
                         <button type="button"
-                                onclick="copyFieldText('{{ $ticketInfo['customer_wa'] }}', this)"
+                                data-click="copyFieldText" data-args="{{ json_encode([$ticketInfo['customer_wa'], '$el']) }}"
                                 class="px-3.5 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-bold transition-all shrink-0 cursor-pointer">
                             Salin
                         </button>
@@ -89,13 +89,13 @@
                         </a>
 
                         <button type="button"
-                                onclick="copyFieldText('Kode Booking: {{ $ticketInfo['ticket_code'] }}\nNo. Telepon: {{ $ticketInfo['customer_wa'] }}', this, 'Salin Keduanya')"
+                                data-click="copyFieldText" data-args="{{ json_encode(['Kode Booking: '.$ticketInfo['ticket_code']."\n".'No. Telepon: '.$ticketInfo['customer_wa'], '$el', 'Salin Keduanya']) }}"
                                 class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-bold transition-all cursor-pointer">
                             Salin Kode Booking &amp; No. Telepon
                         </button>
 
                         <div class="grid grid-cols-2 gap-2.5">
-                            <button type="button" onclick="closeBookingSuccessModal()"
+                            <button type="button" data-click="closeBookingSuccessModal"
                                     class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-all cursor-pointer">
                                 Tutup
                             </button>
@@ -116,7 +116,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0"></span>
                 <span class="font-semibold">{{ session('booking_success') }}</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-xs font-bold text-emerald-700 hover:text-emerald-950 cursor-pointer">Tutup</button>
+            <button type="button" data-dismiss="parent" class="text-xs font-bold text-emerald-700 hover:text-emerald-950 cursor-pointer">Tutup</button>
         </div>
     @endif
 
@@ -154,7 +154,7 @@
 
             <!-- Center Action Buttons -->
             <div class="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3.5">
-                <button type="button" onclick="openRepairModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1D4ED8] hover:bg-[#2563EB] text-white text-xs sm:text-sm font-semibold transition-all duration-200 hover:scale-[1.02] shadow-[0_4px_20px_rgba(29,78,216,0.35)] cursor-pointer">
+                <button type="button" data-click="openRepairModal" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1D4ED8] hover:bg-[#2563EB] text-white text-xs sm:text-sm font-semibold transition-all duration-200 hover:scale-[1.02] shadow-[0_4px_20px_rgba(29,78,216,0.35)] cursor-pointer">
                     <span>Mulai Perbaiki Laptop Anda</span>
                     <span class="text-xs">↗</span>
                 </button>
@@ -477,7 +477,7 @@
     <!-- POP-UP MODAL: DETAIL KONDISI LAPTOP & CATATAN PELANGGAN     -->
     <!-- ============================================================ -->
     <div id="repairModal" role="dialog" aria-modal="true" aria-labelledby="repairModalTitle"
-         onclick="if (event.target === this) closeRepairModal()"
+         data-click-self="closeRepairModal"
          class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
             <!-- Modal Header -->
@@ -486,7 +486,7 @@
                     <h3 id="repairModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Mulai Perbaiki Laptop Anda</h3>
                     <p class="text-xs text-slate-400 mt-0.5">Isi detail kondisi laptop agar teknisi dapat menyiapkan penanganan yang presisi.</p>
                 </div>
-                <button type="button" onclick="closeRepairModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer transition-colors">&times;</button>
+                <button type="button" data-click="closeRepairModal" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer transition-colors">&times;</button>
             </div>
 
             <!-- Modal Form -->
@@ -522,7 +522,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Layanan Servis</label>
-                        <select id="catalog_item_id" name="catalog_item_id" onchange="toggleSubcategoryOptions()"
+                        <select id="catalog_item_id" name="catalog_item_id" data-change="toggleSubcategoryOptions"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none">
                             <option value="">-- Konsultasi / Diagnosa Umum --</option>
                             @foreach ($catalogItems as $item)
@@ -556,7 +556,7 @@
                                         <input type="checkbox" id="use_free_voucher" name="use_free_voucher" value="1" class="mt-0.5 rounded border-emerald-300 text-[#10B981] focus:ring-[#10B981]">
                                         <span>Klaim Voucher Gratis Deep Clean (Tersedia: {{ auth()->user()->free_service_voucher }}) - Rp 0</span>
                                     </label>
-                                    <p class="text-[11px] text-emerald-700 mt-1 pl-6">Voucher berkurang 1 setelah servis diselesaikan admin.</p>
+                                    <p class="text-[11px] text-emerald-700 mt-1 pl-6">Voucher akan berkurang 1 setelah servis diselesaikan.</p>
                                 </div>
                             @endif
                         @endauth
@@ -575,7 +575,7 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-slate-600 mb-2">Pilih opsi yang sesuai dengan kebutuhan Anda.</p>
-                        <select id="subcategory_name" name="subcategory_name" onchange="updateSubcategoryPriceAndNote()"
+                        <select id="subcategory_name" name="subcategory_name" data-change="updateSubcategoryPriceAndNote"
                                 class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:border-[#1D4ED8] outline-none">
                         </select>
                     </div>
@@ -635,15 +635,15 @@
                         <label class="block text-[11px] font-semibold text-slate-700 mb-2">Kelengkapan yang Disertakan</label>
                         <div class="flex flex-wrap gap-3 text-xs text-slate-700">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="accessories[]" value="Charger Original" onchange="syncAccessoryCheckboxes(this)" class="accessory-item-cb rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                                <input type="checkbox" name="accessories[]" value="Charger Original" data-change="syncAccessoryCheckboxes" data-args='["$el"]' class="accessory-item-cb rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                                 <span>Charger Original</span>
                             </label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="accessories[]" value="Tas / Sleeve" onchange="syncAccessoryCheckboxes(this)" class="accessory-item-cb rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                                <input type="checkbox" name="accessories[]" value="Tas / Sleeve" data-change="syncAccessoryCheckboxes" data-args='["$el"]' class="accessory-item-cb rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                                 <span>Tas / Sleeve</span>
                             </label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" id="accessoryUnitOnly" name="accessories[]" value="Unit Saja" onchange="syncAccessoryCheckboxes(this)" class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
+                                <input type="checkbox" id="accessoryUnitOnly" name="accessories[]" value="Unit Saja" data-change="syncAccessoryCheckboxes" data-args='["$el"]' class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                                 <span>Unit Laptop Saja</span>
                             </label>
                         </div>
@@ -667,7 +667,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Penyerahan <span class="text-rose-500">*</span></label>
-                        <select id="delivery_method" name="delivery_method" onchange="togglePickupAddress()" required
+                        <select id="delivery_method" name="delivery_method" data-change="togglePickupAddress" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
                             @if ($pickupServiceEnabled ?? true)
                                 <option value="pickup_courier" @selected(old('delivery_method') === 'pickup_courier')>Kurir fafakomputer</option>
@@ -677,7 +677,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Jadwal <span class="text-rose-500">*</span></label>
-                        <input type="date" id="scheduled_date" name="scheduled_date" required onchange="refreshTimeSlots()"
+                        <input type="date" id="scheduled_date" name="scheduled_date" required data-change="refreshTimeSlots"
                                min="{{ now()->toDateString() }}"
                                value="{{ old('scheduled_date', now()->toDateString()) }}"
                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
@@ -700,7 +700,7 @@
                             Alamat Penjemputan Kurir fafakomputer <span class="text-rose-500">*</span>
                         </label>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" id="detectLocationBtn" onclick="detectCustomerLocation()"
+                            <button type="button" id="detectLocationBtn" data-click="detectCustomerLocation"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] text-[11px] font-bold border border-blue-200 transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -746,9 +746,11 @@
                     <strong class="text-[#0A1120]">Pembayaran via WhatsApp setelah diagnosa:</strong> Setelah mengirim permintaan ini, Anda akan mendapatkan Kode Booking (<code class="font-bold text-[#1D4ED8]">FK-...</code>) dan tombol konfirmasi ke WhatsApp admin. Pembayaran dilakukan setelah estimasi biaya disepakati.
                 </div>
 
+                @include('partials.privacy-consent', ['purpose' => 'proses booking, penjemputan, dan komunikasi status servis'])
+
                 <!-- Modal Footer Actions -->
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeRepairModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    <button type="button" data-click="closeRepairModal" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                         Batal
                     </button>
                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer">
@@ -759,7 +761,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const repairModal = document.getElementById('repairModal');
 
         function openRepairModal() {

@@ -17,13 +17,13 @@
             <p class="text-xs sm:text-sm text-[#64748B] mt-1">{{ $pageSubtitle }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-            @if ($isSparepartSection)
-                <button type="button" onclick="openVoucherModal()"
+            @if ($isSparepartSection && auth()->user()->can('manage-vouchers'))
+                <button type="button" data-click="openVoucherModal"
                         class="inline-flex items-center justify-center gap-2 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer">
                     <span>+ Tambah Voucher</span>
                 </button>
             @endif
-            <button type="button" onclick="openCatalogModal()"
+            <button type="button" data-click="openCatalogModal"
                     class="inline-flex items-center justify-center gap-2 bg-[#0A1120] hover:bg-black text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer">
                 <span>{{ $addButtonLabel }}</span>
             </button>
@@ -118,11 +118,11 @@
                             <td class="py-3.5 px-5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <button type="button"
-                                            onclick='openEditCatalogModal(@json($item))'
+                                            data-click="openEditCatalogModal" data-args="{{ json_encode([$item]) }}"
                                             class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
                                         Edit
                                     </button>
-                                    <form action="{{ route('admin.catalog.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus item ini?')">
+                                    <form action="{{ route('admin.catalog.destroy', $item) }}" method="POST" data-confirm-title="Hapus item katalog?" data-confirm="Item ini akan dihapus dari katalog dan tidak tampil lagi untuk pelanggan." data-confirm-ok="Ya, hapus" data-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors cursor-pointer">
@@ -150,8 +150,8 @@
         @endif
     </div>
 
-    @if ($isSparepartSection)
-        <!-- Daftar Voucher Katalog -->
+    @if ($isSparepartSection && auth()->user()->can('manage-vouchers'))
+        <!-- Daftar Voucher Katalog (khusus admin) -->
         <div class="mt-8 bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
@@ -195,7 +195,7 @@
                                     </span>
                                 </td>
                                 <td class="py-3 px-5 text-right">
-                                    <form action="{{ route('admin.vouchers.destroy', $voucher) }}" method="POST" onsubmit="return confirm('Hapus voucher {{ $voucher->code }}?')">
+                                    <form action="{{ route('admin.vouchers.destroy', $voucher) }}" method="POST" data-confirm-title="Hapus voucher {{ $voucher->code }}?" data-confirm="Voucher ini tidak bisa dipakai lagi oleh pelanggan." data-confirm-ok="Ya, hapus" data-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">
@@ -219,7 +219,7 @@
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-lg my-8 overflow-hidden">
                 <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-[#0A1120] text-white">
                     <h3 class="text-base font-bold">Tambah Voucher Katalog</h3>
-                    <button type="button" onclick="closeVoucherModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+                    <button type="button" data-click="closeVoucherModal" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
                 </div>
 
                 <form id="voucherForm" action="{{ route('admin.vouchers.store') }}" method="POST" class="p-6 space-y-4">
@@ -270,7 +270,7 @@
                     </div>
 
                     <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                        <button type="button" onclick="closeVoucherModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                        <button type="button" data-click="closeVoucherModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                             Batal
                         </button>
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm cursor-pointer">
@@ -287,7 +287,7 @@
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
             <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-[#0A1120] text-white">
                 <h3 id="catalogModalTitle" class="text-base font-bold">Tambah Item Katalog</h3>
-                <button type="button" onclick="closeCatalogModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+                <button type="button" data-click="closeCatalogModal" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
             </div>
 
             <form id="catalogForm" action="{{ route('admin.catalog.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
@@ -311,7 +311,7 @@
                             </select>
                         @else
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
-                            <select id="cat_category" name="category" onchange="toggleStockField()" required
+                            <select id="cat_category" name="category" data-change="toggleStockField" required
                                     class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none bg-white">
                                 <option value="service">Service (Perawatan / Repasta)</option>
                                 <option value="sparepart">Sparepart</option>
@@ -377,7 +377,7 @@
                             <h4 class="text-xs font-bold text-[#0A1120]">Subkategori &amp; Harga Varian (Opsional)</h4>
                             <p class="text-[11px] text-[#64748B]">Atur harga berbeda per subkategori (misal: Pasta dari kami Rp 75.000, Pasta dari pelanggan Rp 50.000, Custom tergantung harga).</p>
                         </div>
-                        <button type="button" onclick="addSubcategoryRow()"
+                        <button type="button" data-click="addSubcategoryRow"
                                 class="px-3 py-1.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[11px] font-semibold shrink-0 cursor-pointer">
                             + Subkategori
                         </button>
@@ -391,7 +391,7 @@
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeCatalogModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    <button type="button" data-click="closeCatalogModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                         Batal
                     </button>
                     <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold shadow-sm cursor-pointer">
@@ -404,7 +404,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     const catalogModal = document.getElementById('catalogModal');
     const catalogForm = document.getElementById('catalogForm');
     const catalogMethod = document.getElementById('catalogMethod');
@@ -437,29 +437,52 @@
         const isCustom = Boolean(data.is_custom_price);
         const priceVal = !isCustom && data.price !== null && data.price !== undefined && data.price !== '' ? parseInt(data.price) : '';
 
+        // [Indeks KAMI 6.26] Template statis tanpa data; nilai dari server diisi lewat
+        // properti DOM (.value/.checked) sehingga tidak pernah diparse sebagai HTML.
         const row = document.createElement('div');
         row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200';
         row.innerHTML = `
             <div class="sm:col-span-5">
-                <input type="text" name="subcategories[${index}][name]" value="${(data.name || '').replace(/"/g, '&quot;')}"
+                <input type="text" data-field="name"
                        placeholder="Nama subkategori (misal: Pasta dari kami)"
                        class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8]">
             </div>
             <div class="sm:col-span-3">
-                <input type="number" min="0" name="subcategories[${index}][price]" value="${priceVal}"
-                       placeholder="Harga (Rp)" ${isCustom ? 'disabled' : ''}
+                <input type="number" min="0" data-field="price"
+                       placeholder="Harga (Rp)"
                        class="sub-price-input w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8] disabled:bg-slate-100 disabled:text-slate-400">
             </div>
             <div class="sm:col-span-3 flex items-center gap-1.5">
-                <input type="checkbox" name="subcategories[${index}][is_custom_price]" value="1" ${isCustom ? 'checked' : ''}
-                       onchange="const p = this.closest('.grid').querySelector('.sub-price-input'); p.disabled = this.checked; if (this.checked) p.value = '';"
+                <input type="checkbox" value="1" data-field="is_custom_price"
                        class="rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8]">
                 <span class="text-[11px] text-slate-700 font-medium">Tergantung harga</span>
             </div>
             <div class="sm:col-span-1 text-right">
-                <button type="button" onclick="this.closest('.grid').remove(); togglePriceFieldsBySubcategories();" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 cursor-pointer">&times;</button>
+                <button type="button" data-role="remove-sub" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 cursor-pointer">&times;</button>
             </div>
         `;
+
+        const nameInput = row.querySelector('[data-field="name"]');
+        const priceInput = row.querySelector('[data-field="price"]');
+        const customInput = row.querySelector('[data-field="is_custom_price"]');
+
+        nameInput.name = `subcategories[${index}][name]`;
+        nameInput.value = data.name || '';
+        priceInput.name = `subcategories[${index}][price]`;
+        priceInput.value = priceVal;
+        priceInput.disabled = isCustom;
+        customInput.name = `subcategories[${index}][is_custom_price]`;
+        customInput.checked = isCustom;
+
+        customInput.addEventListener('change', () => {
+            priceInput.disabled = customInput.checked;
+            if (customInput.checked) priceInput.value = '';
+        });
+        row.querySelector('[data-role="remove-sub"]').addEventListener('click', () => {
+            row.remove();
+            togglePriceFieldsBySubcategories();
+        });
+
         container.appendChild(row);
         togglePriceFieldsBySubcategories();
     }

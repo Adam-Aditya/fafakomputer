@@ -18,6 +18,13 @@ return [
     'default' => env('CACHE_STORE', 'database'),
 
     /*
+    | [Indeks KAMI 6.16] Store khusus RateLimiter. Di Vercel CACHE_STORE=array
+    | (tidak persisten antar-request), sehingga hitungan percobaan login/lockout
+    | wajib disimpan di store yang persisten (tabel `cache` di database).
+    */
+    'limiter' => env('CACHE_LIMITER_STORE', 'database'),
+
+    /*
     |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------

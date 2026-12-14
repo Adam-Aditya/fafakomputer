@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Support\Audit\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $discount_value
+ * @property string $min_purchase
+ * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property bool $is_active
+ */
 class Voucher extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     protected $fillable = [
         'code',
@@ -50,7 +57,7 @@ class Voucher extends Model
         }
 
         if ($subtotal < (float) $this->min_purchase) {
-            return 'Minimal belanja Rp ' . number_format($this->min_purchase, 0, ',', '.') . ' untuk memakai voucher ini.';
+            return 'Minimal belanja Rp ' . number_format((float) $this->min_purchase, 0, ',', '.') . ' untuk memakai voucher ini.';
         }
 
         return null;

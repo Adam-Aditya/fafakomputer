@@ -107,7 +107,7 @@
                             </td>
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <button type="button"
-                                        onclick='openBookingModal(@json($booking))'
+                                        data-click="openBookingModal" data-args="{{ json_encode([$booking]) }}"
                                         class="px-3 py-1.5 rounded-xl bg-[#0A1120] hover:bg-black text-white text-[11px] font-semibold transition-all cursor-pointer">
                                     Update
                                 </button>
@@ -139,7 +139,7 @@
                     <h3 class="text-base font-bold">Update Progres Servis</h3>
                     <p id="bk_ticket_subtitle" class="text-xs text-slate-400 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeBookingModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+                <button type="button" data-click="closeBookingModal" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
             </div>
 
             <form id="bookingForm" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
@@ -218,10 +218,10 @@
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    <button type="button" data-click="closeBookingModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                         Batal
                     </button>
-                    <button type="button" onclick="handleSaveProgress()" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm cursor-pointer">
+                    <button type="button" data-click="handleSaveProgress" class="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold shadow-sm cursor-pointer">
                         Simpan Progres
                     </button>
                 </div>
@@ -242,10 +242,10 @@
                 <p id="cp_message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
             </div>
             <div class="grid grid-cols-2 gap-2.5 pt-2">
-                <button type="button" onclick="closeConfirmProgressModal()" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
+                <button type="button" data-click="closeConfirmProgressModal" class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
                     Batal
                 </button>
-                <button type="button" id="cp_confirm_btn" onclick="submitBookingForm()" class="py-2.5 px-4 rounded-xl text-white text-xs font-bold shadow-sm cursor-pointer">
+                <button type="button" id="cp_confirm_btn" data-click="submitBookingForm" class="py-2.5 px-4 rounded-xl text-white text-xs font-bold shadow-sm cursor-pointer">
                     Ya, Lanjutkan
                 </button>
             </div>
@@ -254,7 +254,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     const bookingModal = document.getElementById('bookingModal');
     const bookingForm = document.getElementById('bookingForm');
 

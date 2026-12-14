@@ -4,6 +4,8 @@
     $isCompleted = $booking->status === 'completed';
     $images = $booking->images_before_after ?? [];
     $itemNames = $booking->bookingItems->pluck('item_name_snapshot')->implode(', ');
+    // [Indeks KAMI 5.29] Halaman tracking bersifat publik: data pribadi disamarkan.
+    $mask = \App\Support\Privacy\Mask::class;
 @endphp
 
 <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
@@ -28,6 +30,12 @@
             <h3 class="text-base sm:text-lg font-extrabold text-[#0A1120] mt-2.5">{{ $booking->laptop_brand_series }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
                 {{ $itemNames ?: 'Diagnostik & Penanganan Teknisi' }} • Jadwal: {{ $booking->scheduled_date?->locale('id')->translatedFormat('d M Y') }} ({{ $booking->scheduled_time_slot }})
+            </p>
+            <p class="text-[11px] text-slate-400 mt-1" data-testid="masked-customer">
+                Pemesan: {{ $mask::name($booking->customer_name) }} • WA: {{ $mask::phone($booking->customer_wa) }}
+                @if ($booking->pickup_address)
+                    • Alamat: {{ $mask::address($booking->pickup_address) }}
+                @endif
             </p>
         </div>
 
@@ -64,7 +72,7 @@
                     $waPayLines = [
                         '*KONFIRMASI PEMBAYARAN - fafakomputer*',
                         '• Kode Tiket: ' . $booking->ticket_code,
-                        '• Nama: ' . $booking->customer_name,
+                        // [5.29] Nama tidak dicantumkan: halaman publik, kode tiket sudah cukup untuk identifikasi.
                         '• Unit / Item: ' . ($itemNames ?: $booking->laptop_brand_series),
                         '• Total Tagihan: Rp ' . number_format($booking->total_price, 0, ',', '.'),
                         '• Metode Bayar: ' . $paymentMethodNote,
@@ -94,7 +102,7 @@
     <div class="pt-5 grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs">
         <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
             <p class="font-bold text-[#0A1120] mb-1">Keluhan &amp; Kondisi Awal</p>
-            <p class="text-slate-600 leading-relaxed">{{ $booking->issue_complaint }}</p>
+            <p class="text-slate-600 leading-relaxed">{{ $mask::freeText($booking->issue_complaint) }}</p>
         </div>
 
         <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">

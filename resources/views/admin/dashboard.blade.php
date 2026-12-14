@@ -8,7 +8,8 @@
             <p class="text-xs sm:text-sm text-[#64748B] mt-1">Ringkasan operasional lab servis, katalog sparepart, dan loyalti member.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-            <!-- Toggle Layanan Antar Jemput -->
+            {{-- Toggle Layanan Antar Jemput (khusus admin) --}}
+            @can('manage-settings')
             <form action="{{ route('admin.settings.toggle-pickup') }}" method="POST"
                   class="inline-flex items-center gap-2.5 bg-white border border-slate-200/80 rounded-full px-3.5 py-1.5 shadow-xs">
                 @csrf
@@ -20,10 +21,11 @@
                     <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out {{ $pickupServiceEnabled ? 'translate-x-4' : 'translate-x-0' }}"></span>
                 </button>
             </form>
+            @endcan
 
             <!-- Tombol Notifikasi Booking -->
             <div class="relative" id="admin-notif-wrapper">
-                <button type="button" onclick="toggleAdminNotif()"
+                <button type="button" data-click="toggleAdminNotif"
                         aria-label="Notifikasi Booking"
                         class="relative w-10 h-10 rounded-full bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 flex items-center justify-center shadow-xs transition-all cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -235,8 +237,8 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM" crossorigin="anonymous" nonce="{{ Vite::cspNonce() }}"></script>
+<script nonce="{{ Vite::cspNonce() }}">
     function toggleAdminNotif() {
         const dropdown = document.getElementById('admin-notif-dropdown');
         if (dropdown) {

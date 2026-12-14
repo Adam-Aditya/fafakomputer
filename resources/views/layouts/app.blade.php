@@ -24,7 +24,7 @@
         <div class="max-w-6xl mx-auto flex items-center justify-between">
             <!-- Left: Mobile Hamburger + Brand Logo -->
             <div class="flex items-center gap-2.5">
-                <button type="button" id="mobile-nav-btn" onclick="toggleMobileNav()" aria-label="Buka Menu"
+                <button type="button" id="mobile-nav-btn" data-click="toggleMobileNav" aria-label="Buka Menu"
                         class="md:hidden p-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 shadow-xs cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -38,7 +38,7 @@
             <!-- Center Pill Navigation Container -->
             <nav class="hidden md:flex items-center gap-7 bg-white border border-slate-200/80 px-7 py-2.5 rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
                 <button type="button"
-                        onclick="if (typeof openRepairModal === 'function') { openRepairModal(); } else { window.location.href = '{{ route('home', ['open_repair' => 1]) }}'; }"
+                        data-click="openRepairOrRedirect" data-args="{{ json_encode([route('home', ['open_repair' => 1])]) }}"
                         class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
                     Diagnostik
                 </button>
@@ -64,7 +64,7 @@
                             : strtoupper(mb_substr($user->name, 0, 2));
                     @endphp
                     <div class="relative" id="user-menu-wrapper">
-                        <button type="button" onclick="toggleUserMenu()"
+                        <button type="button" data-click="toggleUserMenu"
                                 title="{{ $user->name }}"
                                 class="w-10 h-10 rounded-full bg-[#0A1120] hover:bg-[#1D4ED8] text-white text-xs font-extrabold tracking-wider flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer ring-2 ring-white border border-slate-200">
                             {{ $initials }}
@@ -100,6 +100,10 @@
                                 @endif
                             </div>
 
+                            <a href="{{ route('account.show') }}" class="block px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]">
+                                Data Akun Saya
+                            </a>
+
                             @if (in_array($user->role, ['admin', 'technician'], true))
                                 <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-[#1D4ED8]">
                                     Buka Admin Panel →
@@ -126,17 +130,17 @@
         <!-- Mobile Navigation Dropdown -->
         <div id="mobile-nav-menu" class="hidden md:hidden mt-3 max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200/90 shadow-xl p-3 space-y-1">
             <button type="button"
-                    onclick="toggleMobileNav(); if (typeof openRepairModal === 'function') { openRepairModal(); } else { window.location.href = '{{ route('home', ['open_repair' => 1]) }}'; }"
+                    data-click="openRepairFromMobileNav" data-args="{{ json_encode([route('home', ['open_repair' => 1])]) }}"
                     class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors cursor-pointer">
                 Diagnostik
             </button>
-            <a href="{{ route('home') }}#loyalty" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+            <a href="{{ route('home') }}#loyalty" data-click="toggleMobileNav" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
                 Loyalty 5x
             </a>
-            <a href="{{ route('catalog.index') }}" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('catalog.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
+            <a href="{{ route('catalog.index') }}" data-click="toggleMobileNav" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('catalog.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
                 Katalog
             </a>
-            <a href="{{ route('tracking.index') }}" onclick="toggleMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('tracking.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
+            <a href="{{ route('tracking.index') }}" data-click="toggleMobileNav" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('tracking.index') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
                 Tracking
             </a>
         </div>
@@ -155,11 +159,12 @@
                 © {{ date('Y') }} fafakomputer. Seluruh Hak Cipta Dilindungi. Presisi &amp; Transparansi Servis.
             </div>
             <div class="flex flex-wrap items-center gap-6">
-                <button type="button" onclick="openGlobalInfoModal('warrantyModal')" class="hover:text-slate-800 transition-colors cursor-pointer">
+                <button type="button" data-click="openGlobalInfoModal" data-args='["warrantyModal"]' class="hover:text-slate-800 transition-colors cursor-pointer">
                     Syarat &amp; Ketentuan Garansi
                 </button>
                 <a href="{{ route('tracking.index') }}" class="hover:text-slate-800 transition-colors">Cek Status Tiket Servis</a>
-                <button type="button" onclick="openGlobalInfoModal('workshopModal')" class="hover:text-slate-800 transition-colors cursor-pointer">
+                <a href="{{ route('privacy.policy') }}" class="hover:text-slate-800 transition-colors">Kebijakan Privasi</a>
+                <button type="button" data-click="openGlobalInfoModal" data-args='["workshopModal"]' class="hover:text-slate-800 transition-colors cursor-pointer">
                     Lokasi Workshop
                 </button>
             </div>
@@ -168,7 +173,7 @@
 
     <!-- MODAL: SYARAT & KETENTUAN GARANSI -->
     <div id="warrantyModal" role="dialog" aria-modal="true" aria-labelledby="warrantyModalTitle"
-         onclick="if (event.target === this) closeGlobalInfoModal('warrantyModal')"
+         data-click-self="closeGlobalInfoModal" data-args='["warrantyModal"]'
          class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-lg overflow-hidden my-8">
             <div class="bg-[#0A1120] px-6 py-5 flex items-center justify-between text-white">
@@ -176,7 +181,7 @@
                     <h3 id="warrantyModalTitle" class="text-base font-extrabold tracking-tight">Syarat &amp; Ketentuan Garansi</h3>
                     <p class="text-xs text-slate-400 mt-0.5">Perlindungan servis &amp; sparepart fafakomputer.</p>
                 </div>
-                <button type="button" onclick="closeGlobalInfoModal('warrantyModal')" aria-label="Tutup"
+                <button type="button" data-click="closeGlobalInfoModal" data-args='["warrantyModal"]' aria-label="Tutup"
                         class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
             </div>
             <div class="p-6 space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -191,7 +196,7 @@
                        class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
                         Hubungi Admin WA ↗
                     </a>
-                    <button type="button" onclick="closeGlobalInfoModal('warrantyModal')"
+                    <button type="button" data-click="closeGlobalInfoModal" data-args='["warrantyModal"]'
                             class="px-4 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-semibold cursor-pointer">
                         Mengerti
                     </button>
@@ -202,7 +207,7 @@
 
     <!-- MODAL: LOKASI WORKSHOP -->
     <div id="workshopModal" role="dialog" aria-modal="true" aria-labelledby="workshopModalTitle"
-         onclick="if (event.target === this) closeGlobalInfoModal('workshopModal')"
+         data-click-self="closeGlobalInfoModal" data-args='["workshopModal"]'
          class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-lg overflow-hidden my-8">
             <div class="bg-[#0A1120] px-6 py-5 flex items-center justify-between text-white">
@@ -210,7 +215,7 @@
                     <h3 id="workshopModalTitle" class="text-base font-extrabold tracking-tight">Lokasi Workshop fafakomputer</h3>
                     <p class="text-xs text-slate-400 mt-0.5">Drop-off mandiri atau koordinasi penjemputan kurir.</p>
                 </div>
-                <button type="button" onclick="closeGlobalInfoModal('workshopModal')" aria-label="Tutup"
+                <button type="button" data-click="closeGlobalInfoModal" data-args='["workshopModal"]' aria-label="Tutup"
                         class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
             </div>
             <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-600">
@@ -228,7 +233,7 @@
                        class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
                         Chat Admin WA ↗
                     </a>
-                    <button type="button" onclick="closeGlobalInfoModal('workshopModal')"
+                    <button type="button" data-click="closeGlobalInfoModal" data-args='["workshopModal"]'
                             class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
                         Tutup
                     </button>
@@ -238,7 +243,7 @@
     </div>
 
     <!-- Navbar Scroll Background Script -->
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (function() {
             const navbar = document.getElementById('main-header');
             if (!navbar) return;
@@ -256,6 +261,19 @@
             window.addEventListener('scroll', updateNavbar, { passive: true });
             updateNavbar();
         })();
+
+        function openRepairOrRedirect(url) {
+            if (typeof openRepairModal === 'function') {
+                openRepairModal();
+            } else {
+                window.location.href = url;
+            }
+        }
+
+        function openRepairFromMobileNav(url) {
+            toggleMobileNav();
+            openRepairOrRedirect(url);
+        }
 
         function toggleMobileNav() {
             const menu = document.getElementById('mobile-nav-menu');

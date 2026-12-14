@@ -48,6 +48,14 @@
         </div>
     </section>
 
+    @if ($lockoutMessage ?? null)
+        <section class="mb-8">
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 px-5 py-4 text-xs sm:text-sm text-rose-700 font-medium" role="alert">
+                {{ $lockoutMessage }}
+            </div>
+        </section>
+    @endif
+
     <!-- Hasil Pencarian Manual -->
     @if ($searchPerformed)
         <section class="mb-10">
@@ -57,7 +65,7 @@
             @else
                 <div class="bg-white rounded-3xl border border-slate-200/80 p-8 text-center shadow-xs">
                     <p class="text-sm font-bold text-[#0A1120]">Tiket tidak ditemukan</p>
-                    <p class="text-xs text-slate-500 mt-1">Pastikan Kode Booking (contoh: FK-202611-001) dan Nomor WhatsApp sesuai dengan data saat pemesanan.</p>
+                    <p class="text-xs text-slate-500 mt-1">Pastikan Kode Booking (contoh: FK-202612-7KQ4ZP9M) dan Nomor WhatsApp sesuai dengan data saat pemesanan.</p>
                 </div>
             @endif
         </section>

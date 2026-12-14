@@ -7,6 +7,15 @@
         <p class="text-xs sm:text-sm text-[#64748B] mt-1">Daftar member terdaftar pada program 5x Servis Gratis 1x Perawatan Deep Clean.</p>
     </div>
 
+    @if (session('temporary_password'))
+        {{-- [Indeks KAMI 6.15] Ditampilkan satu kali (flash session), tidak disimpan dalam bentuk asli. --}}
+        <div class="mb-5 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-4 text-sm text-amber-900" role="alert">
+            <p class="font-semibold">Password sementara untuk {{ session('temporary_password.name') }}:</p>
+            <p class="mt-2"><code class="inline-block rounded-lg bg-white border border-amber-200 px-3 py-1.5 font-mono text-base font-bold tracking-wide select-all">{{ session('temporary_password.password') }}</code></p>
+            <p class="text-xs mt-2 text-amber-800">Kirimkan langsung ke member lewat kanal pribadi (WhatsApp). Password ini <strong>hanya tampil sekali</strong> dan member wajib menggantinya saat login berikutnya.</p>
+        </div>
+    @endif
+
     <!-- Search & Filter Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs mb-5">
         <form action="{{ route('admin.members.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
@@ -83,11 +92,11 @@
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
                                     <button type="button"
-                                            onclick="openLoyaltyLogsModal({{ $member->id }})"
+                                            data-click="openLoyaltyLogsModal" data-args="[{{ (int) $member->id }}]"
                                             class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0A1120] hover:text-white text-slate-700 text-[11px] font-semibold transition-all cursor-pointer">
                                         Riwayat
                                     </button>
-                                    <form action="{{ route('admin.members.reset-password', $member) }}" method="POST" onsubmit="return confirm('Reset password member {{ addslashes($member->name) }} menjadi default (123456)?')">
+                                    <form action="{{ route('admin.members.reset-password', $member) }}" method="POST" data-confirm-title="Reset password {{ $member->name }}?" data-confirm="Password acak baru akan ditampilkan satu kali. Member wajib menggantinya saat login berikutnya." data-confirm-ok="Ya, reset" data-confirm-variant="warning">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit"
@@ -95,7 +104,7 @@
                                             Reset PW
                                         </button>
                                     </form>
-                                    <form action="{{ route('admin.members.destroy', $member) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus member {{ addslashes($member->name) }}?')">
+                                    <form action="{{ route('admin.members.destroy', $member) }}" method="POST" data-confirm-title="Hapus member {{ $member->name }}?" data-confirm="Akun member beserta stamp dan vouchernya akan dihapus permanen." data-confirm-ok="Ya, hapus" data-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
@@ -132,7 +141,7 @@
                     <h3 class="text-base font-bold">Riwayat Loyalty Stamp</h3>
                     <p id="lm_member_info" class="text-xs text-slate-400 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeLoyaltyModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+                <button type="button" data-click="closeLoyaltyModal" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
             </div>
 
             <div class="p-6 max-h-[65vh] overflow-y-auto">
@@ -142,7 +151,7 @@
             </div>
 
             <div class="px-6 py-4 border-t border-slate-100 flex justify-end">
-                <button type="button" onclick="closeLoyaltyModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                <button type="button" data-click="closeLoyaltyModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
                     Tutup
                 </button>
             </div>
@@ -151,7 +160,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     const loyaltyModal = document.getElementById('loyaltyModal');
 
     async function openLoyaltyLogsModal(userId) {
@@ -183,17 +192,25 @@
                 const badgeClass = isPositive ? 'bg-emerald-50 text-[#10B981]' : 'bg-blue-50 text-[#1D4ED8]';
                 const deltaText = isPositive ? `+${log.stamps_delta}` : `${log.stamps_delta}`;
 
-                list.insertAdjacentHTML('beforeend', `
-                    <div class="flex items-start justify-between gap-4 p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50">
-                        <div>
-                            <p class="text-xs font-semibold text-[#0A1120]">${log.description}</p>
-                            <p class="text-[11px] text-[#64748B] mt-0.5">${log.created_at ?? '-'}</p>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${badgeClass}">
-                            ${deltaText} Stamp
-                        </span>
-                    </div>
-                `);
+                // [Indeks KAMI 6.26] Data dari server dimasukkan lewat textContent, bukan HTML.
+                const row = document.createElement('div');
+                row.className = 'flex items-start justify-between gap-4 p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50';
+
+                const info = document.createElement('div');
+                const desc = document.createElement('p');
+                desc.className = 'text-xs font-semibold text-[#0A1120]';
+                desc.textContent = log.description ?? '';
+                const time = document.createElement('p');
+                time.className = 'text-[11px] text-[#64748B] mt-0.5';
+                time.textContent = log.created_at ?? '-';
+                info.append(desc, time);
+
+                const badge = document.createElement('span');
+                badge.className = `px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${badgeClass}`;
+                badge.textContent = `${deltaText} Stamp`;
+
+                row.append(info, badge);
+                list.appendChild(row);
             });
         } catch (err) {
             document.getElementById('lm_loading').textContent = 'Gagal memuat riwayat.';

@@ -78,8 +78,9 @@
                     <div>
                         <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
                         <input type="password" id="password" name="password" required
-                               placeholder="Minimal 8 karakter"
+                               placeholder="Minimal 10 karakter" minlength="10" autocomplete="new-password"
                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none transition-all">
+                        <p class="text-[11px] text-slate-500 mt-1">{{ \App\Support\Security\PasswordPolicy::hint() }}</p>
                     </div>
 
                     <div>
@@ -88,6 +89,8 @@
                                placeholder="Ulangi password"
                                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 outline-none transition-all">
                     </div>
+
+                    @include('partials.privacy-consent', ['dataList' => 'nama, username, email, dan nomor WhatsApp', 'purpose' => 'pengelolaan akun member & program loyalti'])
 
                     <button type="submit"
                             class="w-full mt-2 bg-[#0A1120] hover:bg-black text-white font-semibold py-3 rounded-xl text-sm transition-all shadow-sm hover:shadow-md active:scale-[0.99] cursor-pointer">

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Support\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 
 class SiteSetting extends Model
 {
+    use Auditable;
+
     protected $fillable = ['key', 'value'];
 
     public static function getBool(string $key, bool $default = true): bool

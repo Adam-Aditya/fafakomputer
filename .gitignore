@@ -3,6 +3,9 @@
 .env
 .env.backup
 .env.production
+# [Indeks KAMI 6.31] Semua varian .env (lokal/staging/produksi) tidak boleh di-commit
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -22,3 +25,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# [Indeks KAMI 5.20] Backup database tidak boleh masuk repo
+/backups
+*.dump
+*.dump.gpg

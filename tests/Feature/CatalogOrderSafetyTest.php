@@ -35,6 +35,7 @@ class CatalogOrderSafetyTest extends TestCase
 
         $this->from(route('catalog.index'))
             ->post(route('catalog.order'), [
+                'privacy_consent' => '1',
                 'catalog_item_id' => $item->id,
                 'quantity' => 1,
                 'customer_name' => 'Tes',
@@ -103,6 +104,7 @@ class CatalogOrderSafetyTest extends TestCase
             'pickup_address' => 'Jl. Contoh No. 1',
             'scheduled_date' => now()->addDay()->toDateString(),
             'scheduled_time_slot' => '09:00 - 12:00',
+            'privacy_consent' => '1',
         ];
 
         $this->post(route('catalog.order'), $payload + ['delivery_method' => 'pickup_courier'])
@@ -134,7 +136,7 @@ class CatalogOrderSafetyTest extends TestCase
             'total_price' => 75000,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->put(route('admin.bookings.update', $booking), [
                 'status' => 'waiting_payment',
                 'total_price' => 75000,
@@ -175,6 +177,7 @@ class CatalogOrderSafetyTest extends TestCase
 
         $this->actingAs($member)
             ->post(route('booking.store'), [
+                'privacy_consent' => '1',
                 'customer_name' => $member->name,
                 'customer_wa' => '081234567890',
                 'laptop_brand_series' => 'ASUS Vivobook',
@@ -189,9 +192,12 @@ class CatalogOrderSafetyTest extends TestCase
             ])
             ->assertRedirect(route('home'));
 
+        // Sejak commit dd5a872 voucher baru dikurangi saat booking ditandai "completed"
+        // (LoyaltyService); saat booking dibuat, voucher member masih utuh.
+        // Pengurangan saat selesai diuji di AdminPanelTest (log `voucher_used`).
         $this->assertDatabaseHas('users', [
             'id' => $member->id,
-            'free_service_voucher' => 0,
+            'free_service_voucher' => 1,
         ]);
 
         $this->assertDatabaseHas('bookings', [
@@ -234,7 +240,7 @@ class CatalogOrderSafetyTest extends TestCase
             'total_price' => 75000,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->get(route('admin.reports.index'))
             ->assertOk()
             ->assertSee('Rp 100.000')

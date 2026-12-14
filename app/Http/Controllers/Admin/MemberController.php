@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Security\PasswordPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,12 +71,22 @@ class MemberController extends Controller
             abort(403, 'Hanya password akun member yang dapat direset.');
         }
 
-        $user->update([
-            'password' => Hash::make('123456'),
-        ]);
+        // [Indeks KAMI 6.15] Password acak unik, hanya ditampilkan sekali ke admin,
+        // dan member wajib menggantinya saat login berikutnya.
+        $temporaryPassword = PasswordPolicy::generateTemporary();
+
+        $user->forceFill([
+            'password' => Hash::make($temporaryPassword),
+            'must_change_password' => true,
+            'remember_token' => null,
+        ])->save();
 
         return redirect()->route('admin.members.index')
-            ->with('success', "Password member {$user->name} berhasil direset menjadi default: 123456");
+            ->with('success', "Password member {$user->name} berhasil direset.")
+            ->with('temporary_password', [
+                'name' => $user->name,
+                'password' => $temporaryPassword,
+            ]);
     }
 
     public function destroy(User $user): RedirectResponse

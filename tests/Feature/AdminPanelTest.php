@@ -33,19 +33,19 @@ class AdminPanelTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Dashboard Admin');
-        $this->actingAs($admin)->get(route('admin.catalog.index'))->assertOk()->assertSee('Layanan Treatment');
-        $this->actingAs($admin)->get(route('admin.katalog.index'))->assertOk()->assertSee('Katalog');
-        $this->actingAs($admin)->get(route('admin.bookings.index'))->assertOk()->assertSee('Kelola Booking Servis');
-        $this->actingAs($admin)->get(route('admin.members.index'))->assertOk()->assertSee('Member &amp; Loyalty 5x', false);
-        $this->actingAs($admin)->get(route('admin.reports.index'))->assertOk()->assertSee('Laporan Dinamis');
+        $this->actingAsStaff($admin)->get(route('admin.dashboard'))->assertOk()->assertSee('Dashboard Admin');
+        $this->actingAsStaff($admin)->get(route('admin.catalog.index'))->assertOk()->assertSee('Layanan Treatment');
+        $this->actingAsStaff($admin)->get(route('admin.katalog.index'))->assertOk()->assertSee('Katalog');
+        $this->actingAsStaff($admin)->get(route('admin.bookings.index'))->assertOk()->assertSee('Kelola Booking Servis');
+        $this->actingAsStaff($admin)->get(route('admin.members.index'))->assertOk()->assertSee('Member &amp; Loyalty 5x', false);
+        $this->actingAsStaff($admin)->get(route('admin.reports.index'))->assertOk()->assertSee('Laporan Dinamis');
     }
 
     public function test_admin_can_create_update_and_delete_catalog_item(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->post(route('admin.catalog.store'), [
+        $this->actingAsStaff($admin)->post(route('admin.catalog.store'), [
             'category' => 'sparepart',
             'name' => 'NVMe SSD 1TB Gen4',
             'badge_label' => 'Performa Ekstrem',
@@ -59,7 +59,7 @@ class AdminPanelTest extends TestCase
         $item = CatalogItem::where('name', 'NVMe SSD 1TB Gen4')->firstOrFail();
         $this->assertEquals(5, $item->stock);
 
-        $this->actingAs($admin)->put(route('admin.catalog.update', $item), [
+        $this->actingAsStaff($admin)->put(route('admin.catalog.update', $item), [
             'category' => 'sparepart',
             'name' => 'NVMe SSD 1TB Gen4 Pro',
             'description' => 'Updated desc',
@@ -75,7 +75,7 @@ class AdminPanelTest extends TestCase
             'stock' => 8,
         ]);
 
-        $this->actingAs($admin)->delete(route('admin.catalog.destroy', $item))
+        $this->actingAsStaff($admin)->delete(route('admin.catalog.destroy', $item))
             ->assertRedirect(route('admin.katalog.index'));
 
         $this->assertDatabaseMissing('catalog_items', ['id' => $item->id]);
@@ -106,7 +106,7 @@ class AdminPanelTest extends TestCase
             'total_price' => 350000,
         ]);
 
-        $this->actingAs($admin)->put(route('admin.bookings.update', $booking), [
+        $this->actingAsStaff($admin)->put(route('admin.bookings.update', $booking), [
             'status' => 'completed',
             'temp_before_celsius' => 92,
             'temp_after_celsius' => 74,
@@ -127,7 +127,7 @@ class AdminPanelTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAs($admin)->get(route('admin.reports.export-pdf', [
+        $response = $this->actingAsStaff($admin)->get(route('admin.reports.export-pdf', [
             'status' => 'completed',
             'delivery_method' => 'pickup_courier',
         ]));
@@ -163,12 +163,13 @@ class AdminPanelTest extends TestCase
     public function test_guest_can_register_new_member_account(): void
     {
         $response = $this->post(route('register.submit'), [
+            'privacy_consent' => '1',
             'name' => 'Andi Pratama',
             'username' => 'andipratama',
             'email' => 'andi@example.com',
             'phone_wa' => '081299887766',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Pratama2026Aman',
+            'password_confirmation' => 'Pratama2026Aman',
         ]);
 
         $response->assertRedirect(route('home'));
@@ -184,6 +185,7 @@ class AdminPanelTest extends TestCase
     public function test_customer_can_submit_repair_booking_with_or_without_notes(): void
     {
         $response = $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Siti Aminah',
             'customer_wa' => '081355667788',
             'laptop_brand_series' => 'Lenovo Legion 5',
@@ -214,7 +216,7 @@ class AdminPanelTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $member = User::factory()->create(['role' => 'customer', 'name' => 'Member Hapus']);
 
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->delete(route('admin.members.destroy', $member))
             ->assertRedirect(route('admin.members.index'));
 
@@ -270,7 +272,7 @@ class AdminPanelTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
 
         // Tanpa booking pending: tidak ada titik merah
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertDontSee('id="admin-notif-dot"', false);
@@ -289,7 +291,7 @@ class AdminPanelTest extends TestCase
             'total_price' => 100000,
         ]);
 
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('id="admin-notif-dot"', false)
@@ -311,6 +313,7 @@ class AdminPanelTest extends TestCase
 
         // 1. Pasta dari kami -> Rp 75.000
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'User Kami',
             'customer_wa' => '081111111111',
             'laptop_brand_series' => 'ASUS TUF',
@@ -331,6 +334,7 @@ class AdminPanelTest extends TestCase
 
         // 2. Pasta dari pelanggan -> Rp 50.000
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'User Sendiri',
             'customer_wa' => '082222222222',
             'laptop_brand_series' => 'Lenovo LOQ',
@@ -351,6 +355,7 @@ class AdminPanelTest extends TestCase
 
         // 3. Custom / Request pasta tertentu -> 0 (tergantung harga)
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'User Custom',
             'customer_wa' => '083333333333',
             'laptop_brand_series' => 'MSI Katana',
@@ -385,6 +390,7 @@ class AdminPanelTest extends TestCase
 
         // 1. Baterai dari pelanggan -> Rp 75.000
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Baterai Sendiri',
             'customer_wa' => '084444444444',
             'laptop_brand_series' => 'ThinkPad T14',
@@ -405,6 +411,7 @@ class AdminPanelTest extends TestCase
 
         // 2. Baterai dari kami -> 0 (tergantung harga)
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Baterai Kami',
             'customer_wa' => '085555555555',
             'laptop_brand_series' => 'MacBook Air M1',
@@ -428,7 +435,7 @@ class AdminPanelTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->post(route('admin.catalog.store'), [
+        $this->actingAsStaff($admin)->post(route('admin.catalog.store'), [
             'category' => 'service',
             'name' => 'Repasta Pro Custom',
             'description' => 'Layanan repasta dengan varian harga admin.',
@@ -448,6 +455,7 @@ class AdminPanelTest extends TestCase
         $this->assertEquals(90000, $item->subcategories[0]['price']);
 
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Pelanggan Subkategori',
             'customer_wa' => '086666666666',
             'laptop_brand_series' => 'Acer Nitro 5',
@@ -477,18 +485,39 @@ class AdminPanelTest extends TestCase
             'password' => 'oldpassword123',
         ]);
 
-        $this->actingAs($admin)
+        $response = $this->actingAsStaff($admin)
             ->put(route('admin.members.reset-password', $member))
             ->assertRedirect(route('admin.members.index'));
 
+        // Password acak, bukan lagi default 123456
+        $temporary = $response->getSession()->get('temporary_password')['password'];
+        $this->assertNotSame('123456', $temporary);
+        $this->assertMatchesRegularExpression('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{14}$/', $temporary);
+        $this->assertTrue($member->fresh()->must_change_password);
+
         $this->post(route('logout'));
+
+        $this->post(route('login.submit'), ['login' => 'lupapass', 'password' => '123456'])
+            ->assertSessionHasErrors('login');
 
         $this->post(route('login.submit'), [
             'login' => 'lupapass',
-            'password' => '123456',
+            'password' => $temporary,
+        ])->assertRedirect(route('home'));
+        $this->assertAuthenticatedAs($member);
+
+        // Wajib ganti password sebelum bisa membuka halaman lain
+        $this->get(route('home'))->assertRedirect(route('account.password.edit'));
+        $this->get(route('account.password.edit'))->assertOk()->assertSee('direset oleh admin');
+
+        $this->put(route('account.password.update'), [
+            'current_password' => $temporary,
+            'password' => 'PasswordBaru2026',
+            'password_confirmation' => 'PasswordBaru2026',
         ])->assertRedirect(route('home'));
 
-        $this->assertAuthenticatedAs($member);
+        $this->assertFalse($member->fresh()->must_change_password);
+        $this->get(route('home'))->assertOk();
     }
 
     public function test_time_slot_can_only_be_booked_once_per_date(): void
@@ -497,6 +526,7 @@ class AdminPanelTest extends TestCase
 
         // Booking pertama untuk slot 09:00 - 12:00 berhasil
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Pelanggan Pertama',
             'customer_wa' => '081200000001',
             'laptop_brand_series' => 'ASUS ROG',
@@ -510,6 +540,7 @@ class AdminPanelTest extends TestCase
 
         // Booking kedua untuk slot yang sama pada tanggal yang sama ditolak
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Pelanggan Kedua',
             'customer_wa' => '081200000002',
             'laptop_brand_series' => 'Lenovo ThinkPad',
@@ -528,6 +559,7 @@ class AdminPanelTest extends TestCase
 
         // Slot waktu berbeda pada tanggal yang sama tetap bisa dibooking
         $this->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => 'Pelanggan Ketiga',
             'customer_wa' => '081200000003',
             'laptop_brand_series' => 'Acer Predator',
@@ -555,6 +587,7 @@ class AdminPanelTest extends TestCase
 
         // 2x 500.000 + 50.000 pasang - 10.000 FAFA10 = 1.040.000
         $response = $this->post(route('catalog.order'), [
+            'privacy_consent' => '1',
             'catalog_item_id' => $part->id,
             'quantity' => 2,
             'installation_option' => 'with_installation',
@@ -602,6 +635,7 @@ class AdminPanelTest extends TestCase
         $member = User::factory()->create(['role' => 'customer', 'service_stamp_count' => 1]);
 
         $this->actingAs($member)->post(route('catalog.order'), [
+            'privacy_consent' => '1',
             'catalog_item_id' => $digital->id,
             'quantity' => 1,
             'customer_name' => $member->name,
@@ -609,7 +643,7 @@ class AdminPanelTest extends TestCase
         ]);
 
         $orderBooking = Booking::where('user_id', $member->id)->latest()->firstOrFail();
-        $this->actingAs($admin)->put(route('admin.bookings.update', $orderBooking), [
+        $this->actingAsStaff($admin)->put(route('admin.bookings.update', $orderBooking), [
             'status' => 'completed',
         ]);
 
@@ -617,6 +651,7 @@ class AdminPanelTest extends TestCase
         $this->assertEquals(1, $member->service_stamp_count);
 
         $digitalResponse = $this->post(route('catalog.order'), [
+            'privacy_consent' => '1',
             'catalog_item_id' => $digital->id,
             'quantity' => 2,
             'voucher_code' => 'DISKON25',
@@ -641,7 +676,7 @@ class AdminPanelTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->post(route('admin.vouchers.store'), [
+        $this->actingAsStaff($admin)->post(route('admin.vouchers.store'), [
             'code' => 'PROMO20',
             'discount_type' => 'percent',
             'discount_value' => 20,
@@ -669,6 +704,7 @@ class AdminPanelTest extends TestCase
 
         // Pemakaian pertama berhasil (total = 80.000)
         $this->post(route('catalog.order'), [
+            'privacy_consent' => '1',
             'catalog_item_id' => $product->id,
             'quantity' => 1,
             'voucher_code' => 'PROMO20',
@@ -683,6 +719,7 @@ class AdminPanelTest extends TestCase
 
         // Pemakaian kedua gagal karena max_uses = 1 sudah habis
         $this->post(route('catalog.order'), [
+            'privacy_consent' => '1',
             'catalog_item_id' => $product->id,
             'quantity' => 1,
             'voucher_code' => 'PROMO20',
@@ -691,17 +728,46 @@ class AdminPanelTest extends TestCase
         ])->assertSessionHasErrors('voucher_code');
     }
 
-    public function test_default_admin_can_login_with_username_admin_and_password_password(): void
+    public function test_default_admin_credentials_are_never_auto_created(): void
     {
-        $response = $this->post(route('login.submit'), [
+        $this->post(route('login.submit'), [
             'login' => 'admin',
+            'password' => 'password',
+        ])->assertSessionHasErrors('login');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['username' => 'admin']);
+    }
+
+    public function test_admin_user_seeder_reads_credentials_from_env(): void
+    {
+        config()->set('security.initial_admin', [
+            'name' => 'Admin Test',
+            'username' => 'pemilik',
+            'email' => 'pemilik@example.com',
+            'phone_wa' => null,
+            'password' => 'S3cure!Passw0rd#2026',
+        ]);
+
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
+
+        $admin = User::where('username', 'pemilik')->firstOrFail();
+        $this->assertSame('admin', $admin->role);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('S3cure!Passw0rd#2026', $admin->password));
+    }
+
+    public function test_admin_user_seeder_rejects_weak_password(): void
+    {
+        config()->set('security.initial_admin', [
+            'name' => 'Admin Test',
+            'username' => 'pemilik',
+            'email' => 'pemilik@example.com',
+            'phone_wa' => null,
             'password' => 'password',
         ]);
 
-        $response->assertRedirect(route('admin.dashboard'));
-        $this->assertAuthenticated();
-        $this->assertEquals('admin', auth()->user()->username);
-        $this->assertEquals('admin', auth()->user()->role);
+        $this->expectException(\RuntimeException::class);
+        $this->seed(\Database\Seeders\AdminUserSeeder::class);
     }
 
     public function test_admin_can_always_edit_booking_and_update_total_price_for_custom_service(): void
@@ -721,14 +787,14 @@ class AdminPanelTest extends TestCase
         ]);
 
         // Admin bookings table keeps Update Progres button available
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->get(route('admin.bookings.index'))
             ->assertOk()
             ->assertSee('FK-202612-999')
-            ->assertSee("onclick='openBookingModal(", false);
+            ->assertSee('data-click="openBookingModal"', false);
 
         // Admin can edit total_price on custom-price booking
-        $this->actingAs($admin)
+        $this->actingAsStaff($admin)
             ->put(route('admin.bookings.update', $booking), [
                 'status' => 'completed',
                 'total_price' => 125000,
@@ -756,7 +822,7 @@ class AdminPanelTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
 
         // Create treatment item with subcategories and NO price_min
-        $this->actingAs($admin)->post(route('admin.catalog.store'), [
+        $this->actingAsStaff($admin)->post(route('admin.catalog.store'), [
             'category' => 'service',
             'name' => 'Treatment Subkategori Auto Harga',
             'description' => 'Harga otomatis dari subkategori',
@@ -775,7 +841,7 @@ class AdminPanelTest extends TestCase
         ]);
 
         // Disable pickup service via Admin Dashboard toggle
-        $this->actingAs($admin)->post(route('admin.settings.toggle-pickup'), [
+        $this->actingAsStaff($admin)->post(route('admin.settings.toggle-pickup'), [
             'enabled' => 0,
         ])->assertRedirect(route('admin.dashboard'));
 
@@ -818,6 +884,7 @@ class AdminPanelTest extends TestCase
 
         // Member submits Deep Clean booking using free voucher
         $this->actingAs($member)->post(route('booking.store'), [
+            'privacy_consent' => '1',
             'customer_name' => $member->name,
             'customer_wa' => '081277776666',
             'laptop_brand_series' => 'ASUS Zenbook',
@@ -840,7 +907,7 @@ class AdminPanelTest extends TestCase
         $this->assertEquals(1, $member->free_service_voucher);
 
         // Admin marks booking as completed -> voucher decrements by 1
-        $this->actingAs($admin)->put(route('admin.bookings.update', $booking), [
+        $this->actingAsStaff($admin)->put(route('admin.bookings.update', $booking), [
             'status' => 'completed',
         ])->assertRedirect(route('admin.bookings.index'));
 

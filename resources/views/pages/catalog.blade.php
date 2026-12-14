@@ -23,7 +23,7 @@
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Kode Booking</span>
                             <span class="text-base font-extrabold text-[#0A1120]">{{ $orderInfo['ticket_code'] }}</span>
                         </div>
-                        <button type="button" onclick="copyCatalogText('{{ $orderInfo['ticket_code'] }}', this)"
+                        <button type="button" data-click="copyCatalogText" data-args="{{ json_encode([$orderInfo['ticket_code'], '$el']) }}"
                                 class="px-3.5 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-bold cursor-pointer">
                             Salin
                         </button>
@@ -33,13 +33,13 @@
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">No. Telepon / WhatsApp</span>
                             <span class="text-base font-extrabold text-[#0A1120]">{{ $orderInfo['customer_wa'] }}</span>
                         </div>
-                        <button type="button" onclick="copyCatalogText('{{ $orderInfo['customer_wa'] }}', this)"
+                        <button type="button" data-click="copyCatalogText" data-args="{{ json_encode([$orderInfo['customer_wa'], '$el']) }}"
                                 class="px-3.5 py-2 rounded-xl bg-[#0A1120] hover:bg-black text-white text-xs font-bold cursor-pointer">
                             Salin
                         </button>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5 pt-2">
-                        <button type="button" onclick="document.getElementById('catalogOrderSuccessModal').classList.add('hidden')"
+                        <button type="button" data-hide="#catalogOrderSuccessModal"
                                 class="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">
                             Tutup
                         </button>
@@ -172,7 +172,7 @@
                     <input type="hidden" name="min_price" value="{{ request('min_price') }}">
                     <input type="hidden" name="max_price" value="{{ request('max_price') }}">
                     <span class="text-xs text-slate-500 font-medium">Urutkan:</span>
-                    <select name="sort" onchange="this.form.submit()"
+                    <select name="sort" data-autosubmit
                             class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-[#1D4ED8] cursor-pointer">
                         <option value="relevant" @selected($sort === 'relevant')>Paling Relevan</option>
                         <option value="price_asc" @selected($sort === 'price_asc')>Harga Terendah</option>
@@ -235,7 +235,7 @@
                                     </span>
                                 </div>
                                 <button type="button"
-                                        onclick='openCatalogOrderModal(@json($item))'
+                                        data-click="openCatalogOrderModal" data-args="{{ json_encode([$item]) }}"
                                         class="px-3.5 py-2 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold transition-all whitespace-nowrap cursor-pointer">
                                     Pilih Layanan
                                 </button>
@@ -293,7 +293,7 @@
     <!-- POP-UP MODAL: DETAIL PEMBELIAN KATALOG                       -->
     <!-- ============================================================ -->
     <div id="catalogOrderModal" role="dialog" aria-modal="true" aria-labelledby="catalogOrderModalTitle"
-         onclick="if (event.target === this) closeCatalogOrderModal()"
+         data-click-self="closeCatalogOrderModal"
          class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
             <!-- Header -->
@@ -302,7 +302,7 @@
                     <h3 id="catalogOrderModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Detail Pembelian &amp; Pemesanan</h3>
                     <p id="co_item_subtitle" class="text-xs text-slate-300 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeCatalogOrderModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
+                <button type="button" data-click="closeCatalogOrderModal" aria-label="Tutup" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none cursor-pointer">&times;</button>
             </div>
 
             <!-- Form -->
@@ -313,7 +313,7 @@
                 <!-- Subkategori Varian (Jika tersedia) -->
                 <div id="co_subcategory_wrapper" class="hidden rounded-2xl bg-blue-50/70 border border-blue-200/80 p-4">
                     <label for="co_subcategory_name" class="block text-xs font-bold text-[#0A1120] mb-1.5">Pilih Varian / Tipe</label>
-                    <select id="co_subcategory_name" name="subcategory_name" onchange="recalculateCatalogOrder()"
+                    <select id="co_subcategory_name" name="subcategory_name" data-change="recalculateCatalogOrder"
                             class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 outline-none">
                     </select>
                 </div>
@@ -325,16 +325,16 @@
                             Jumlah Pembelian <span id="co_stock_info" class="text-[11px] font-normal text-slate-500"></span>
                         </label>
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="adjustCatalogQty(-1)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">−</button>
-                            <input type="number" id="co_quantity" name="quantity" value="1" min="1" max="100" required oninput="clampCatalogQty()"
+                            <button type="button" data-click="adjustCatalogQty" data-args="[-1]" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">−</button>
+                            <input type="number" id="co_quantity" name="quantity" value="1" min="1" max="100" required data-input="clampCatalogQty"
                                    class="w-full text-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#0A1120] outline-none focus:border-[#1D4ED8]">
-                            <button type="button" onclick="adjustCatalogQty(1)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">+</button>
+                            <button type="button" data-click="adjustCatalogQty" data-args="[1]" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">+</button>
                         </div>
                     </div>
 
                     <div id="co_installation_wrapper">
                         <label for="co_installation" class="block text-xs font-semibold text-slate-700 mb-1.5">Opsi Pemasangan</label>
-                        <select id="co_installation" name="installation_option" onchange="recalculateCatalogOrder()"
+                        <select id="co_installation" name="installation_option" data-change="recalculateCatalogOrder"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
                             <option value="part_only">Beli Barang Saja (+ Rp 0)</option>
                             <option value="with_installation">Sekalian Pasang Teknisi (+ Rp 50.000)</option>
@@ -347,7 +347,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                         <div>
                             <label for="co_voucher_code" class="block text-xs font-semibold text-slate-700 mb-1">Kode Voucher Diskon (Opsional)</label>
-                            <input type="text" id="co_voucher_code" name="voucher_code" oninput="recalculateCatalogOrder()"
+                            <input type="text" id="co_voucher_code" name="voucher_code" data-input="recalculateCatalogOrder"
                                    placeholder="Contoh: FAFA10 / DISKON25"
                                    class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm uppercase text-slate-900 focus:border-[#1D4ED8] outline-none">
                         </div>
@@ -359,7 +359,7 @@
                     @auth
                         @if (auth()->user()->free_service_voucher > 0)
                             <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#10B981] cursor-pointer pt-1">
-                                <input type="checkbox" id="co_use_free_voucher" name="use_free_voucher" value="1" onchange="recalculateCatalogOrder()"
+                                <input type="checkbox" id="co_use_free_voucher" name="use_free_voucher" value="1" data-change="recalculateCatalogOrder"
                                        class="rounded border-slate-300 text-[#10B981] focus:ring-[#10B981]">
                                 <span>Gunakan Voucher Loyalty Gratis Pemasangan (Tersedia: {{ auth()->user()->free_service_voucher }})</span>
                             </label>
@@ -393,7 +393,7 @@
                 <div id="co_delivery_schedule_wrapper" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Metode Pengambilan <span class="text-rose-500">*</span></label>
-                        <select id="co_delivery_method" name="delivery_method" onchange="toggleCatalogDelivery()" required
+                        <select id="co_delivery_method" name="delivery_method" data-change="toggleCatalogDelivery" required
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-[#1D4ED8] outline-none">
                             @if ($pickupServiceEnabled ?? true)
                                 <option value="pickup_courier">Kurir fafakomputer</option>
@@ -483,8 +483,10 @@
                     <strong>Alur Transaksi via WhatsApp:</strong> Setelah klik tombol di bawah, pesanan Anda tercatat dengan kode <code class="font-bold text-[#047857]">ORD-...</code> dan Anda langsung diarahkan ke WhatsApp Admin beserta rincian pesanan untuk menerima QRIS / nomor rekening pembayaran.
                 </div>
 
+                @include('partials.privacy-consent', ['purpose' => 'proses pesanan, pengiriman, dan konfirmasi pembayaran'])
+
                 <div class="pt-2 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeCatalogOrderModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                    <button type="button" data-click="closeCatalogOrderModal" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
                         Batal
                     </button>
                     <button type="submit" id="co_submit_btn" class="px-6 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:bg-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
@@ -495,7 +497,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         let currentCatalogItem = null;
 
         function formatIdr(val) {

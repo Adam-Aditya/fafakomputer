@@ -48,6 +48,16 @@
         "APP_ROUTES_CACHE": "/tmp/routes.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
         "APP_SERVICES_CACHE": "/tmp/services.php",
-        "APP_PACKAGES_CACHE": "/tmp/packages.php"
-    }
+        "APP_PACKAGES_CACHE": "/tmp/packages.php",
+        "SESSION_SECURE_COOKIE": "true",
+        "SESSION_SAME_SITE": "strict",
+        "SESSION_ENCRYPT": "true",
+        "CACHE_LIMITER_STORE": "database"
+    },
+    "crons": [
+        {
+            "path": "/internal/cron/retention",
+            "schedule": "0 19 * * *"
+        }
+    ]
 }

@@ -25,7 +25,8 @@ class CatalogController extends Controller
     {
         $sectionCategory = 'sparepart';
         $items = CatalogItem::where('category', 'sparepart')->latest()->paginate(15);
-        $vouchers = Voucher::latest()->get();
+        // [Indeks KAMI 6.15] Data voucher hanya dimuat untuk role yang berhak mengelolanya.
+        $vouchers = auth()->user()->can('manage-vouchers') ? Voucher::latest()->get() : collect();
 
         return view('admin.catalog.index', compact('items', 'sectionCategory', 'vouchers'));
     }
