@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
@@ -19,7 +20,7 @@ class AdminMiddleware
 
         // [Indeks KAMI 5.16] Sesi milik akun yang baru dinonaktifkan langsung diputus.
         if (auth()->user()->isDeactivated()) {
-            auth()->guard('web')->logout();
+            Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
