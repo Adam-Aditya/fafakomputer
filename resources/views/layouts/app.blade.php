@@ -37,11 +37,9 @@
 
             <!-- Center Pill Navigation Container -->
             <nav class="hidden md:flex items-center gap-7 bg-white border border-slate-200/80 px-7 py-2.5 rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-                <button type="button"
-                        data-click="openRepairOrRedirect" data-args="{{ json_encode([route('home', ['open_repair' => 1])]) }}"
-                        class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors cursor-pointer">
-                    Diagnostik
-                </button>
+                <a href="{{ route('home') }}" class="text-xs sm:text-sm font-medium {{ request()->routeIs('home') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }} transition-colors">
+                    Home
+                </a>
                 <a href="{{ route('home') }}#loyalty" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                     Loyalty 5x
                 </a>
@@ -129,11 +127,9 @@
 
         <!-- Mobile Navigation Dropdown -->
         <div id="mobile-nav-menu" class="hidden md:hidden mt-3 max-w-6xl mx-auto rounded-2xl bg-white border border-slate-200/90 shadow-xl p-3 space-y-1">
-            <button type="button"
-                    data-click="openRepairFromMobileNav" data-args="{{ json_encode([route('home', ['open_repair' => 1])]) }}"
-                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors cursor-pointer">
-                Diagnostik
-            </button>
+            <a href="{{ route('home') }}" data-click="toggleMobileNav" class="block px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('home') ? 'text-blue-600 bg-blue-50/70' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }} transition-colors">
+                Home
+            </a>
             <a href="{{ route('home') }}#loyalty" data-click="toggleMobileNav" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
                 Loyalty 5x
             </a>
